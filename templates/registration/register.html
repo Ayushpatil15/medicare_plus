@@ -1,0 +1,320 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+  }
+  .register-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+  }
+  .register-sidebar-image {
+    background: url("{% static 'images/register_bg.png' %}") no-repeat center center;
+    background-size: cover;
+    position: relative;
+    flex: 1;
+    display: none;
+  }
+  @media (min-width: 992px) {
+    .register-sidebar-image {
+      display: block;
+    }
+  }
+  .register-sidebar-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.75) 100%);
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .register-form-area {
+    width: 100%;
+    max-width: 620px;
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    box-shadow: 0 0 40px rgba(0,0,0,0.03);
+  }
+  .register-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 30px;
+  }
+  .register-logo span.plus {
+    color: #3b82f6;
+  }
+  .register-form-card {
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .register-header-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+  }
+  .register-header-sub {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 576px) {
+    .form-grid-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  }
+  .form-group-custom {
+    margin-bottom: 16px;
+  }
+  .form-group-custom label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .input-icon-wrapper {
+    position: relative;
+  }
+  .input-icon-wrapper i.prefix-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 16px;
+  }
+  .input-icon-wrapper input, .input-icon-wrapper select {
+    width: 100%;
+    padding: 11px 16px 11px 42px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+  }
+  .input-icon-wrapper input:focus, .input-icon-wrapper select:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    outline: none;
+  }
+  .btn-register-submit {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    margin-top: 10px;
+  }
+  .btn-register-submit:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+  }
+  .register-footer-info {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 30px;
+  }
+  .testimonial-box {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    margin-bottom: 24px;
+    color: #0f172a;
+  }
+</style>
+{% endblock %}
+
+{% block unauth_content %}
+<div class="register-container">
+  <!-- Left Side: Form Area -->
+  <div class="register-form-area">
+    <div class="register-logo">
+      <span>🏥 MediCare<span class="plus">+</span></span>
+    </div>
+
+    <div class="register-form-card">
+      <h2 class="register-header-title">Create your account</h2>
+      <p class="register-header-sub">Join our healthcare network and manage your appointments with ease.</p>
+
+      <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <div class="form-group-custom">
+          <label for="id_full_name">Full Name</label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-person prefix-icon"></i>
+            <input type="text" name="first_name" id="id_full_name" placeholder="Enter your full name" value="{{ request.POST.first_name|default:'' }}" required>
+          </div>
+        </div>
+
+        <div class="form-grid-split">
+          <div class="form-group-custom">
+            <label for="id_email">Email Address</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-envelope prefix-icon"></i>
+              <input type="email" name="email" id="id_email" placeholder="name@example.com" value="{{ request.POST.email|default:'' }}" required>
+            </div>
+          </div>
+
+          <div class="form-group-custom">
+            <label for="id_phone">Phone Number</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-phone prefix-icon"></i>
+              <input type="tel" name="phone" id="id_phone" placeholder="+1 (555) 000-0000" value="{{ request.POST.phone|default:'' }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-split">
+          <div class="form-group-custom">
+            <label for="id_date_of_birth">Date of Birth</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-calendar3 prefix-icon"></i>
+              <input type="date" name="date_of_birth" id="id_date_of_birth" placeholder="dd-mm-yyyy" value="{{ request.POST.date_of_birth|default:'' }}">
+            </div>
+          </div>
+
+          <div class="form-group-custom">
+            <label for="id_gender">Gender</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-gender-ambiguous prefix-icon"></i>
+              <select name="gender" id="id_gender">
+                <option value="" disabled {% if not request.POST.gender %}selected{% endif %}>Select gender</option>
+                <option value="male" {% if request.POST.gender == 'male' %}selected{% endif %}>Male</option>
+                <option value="female" {% if request.POST.gender == 'female' %}selected{% endif %}>Female</option>
+                <option value="other" {% if request.POST.gender == 'other' %}selected{% endif %}>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group-custom">
+          <label for="id_username">Username</label>
+          <div class="input-icon-wrapper">
+            <i class="bi bi-shield-lock prefix-icon"></i>
+            <input type="text" name="username" id="id_username" placeholder="Choose a username" value="{{ request.POST.username|default:'' }}" required>
+          </div>
+        </div>
+
+        <div class="form-grid-split">
+          <div class="form-group-custom">
+            <label for="id_password">Password</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-lock prefix-icon"></i>
+              <input type="password" name="password" id="id_password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="form-group-custom">
+            <label for="id_confirm_password">Confirm Password</label>
+            <div class="input-icon-wrapper">
+              <i class="bi bi-lock prefix-icon"></i>
+              <input type="password" name="confirm_password" id="id_confirm_password" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-check mb-3 d-flex align-items-start gap-2">
+          <input class="form-check-input mt-1" type="checkbox" name="agree" id="agreeCheck" required>
+          <label class="form-check-label" style="font-size: 12px; color: #475569; line-height: 1.5;" for="agreeCheck">
+            I agree to the <a href="#" style="color: #2563eb; text-decoration: none;">Terms of Service</a> and <a href="#" style="color: #2563eb; text-decoration: none;">Privacy Policy</a>, including HIPAA compliance guidelines.
+          </label>
+        </div>
+
+        <button type="submit" class="btn-register-submit">Create Account</button>
+
+        {% if form.errors %}
+          <div class="alert alert-danger mt-3 py-2 px-3" style="font-size: 13px;">
+            <strong class="d-block mb-1">Registration failed:</strong>
+            <ul class="mb-0 ps-3 mt-1 text-start">
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+              {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </form>
+
+      <div style="font-size: 13px; text-align: center; color: #64748b; margin-top: 20px;">
+        Already have an account? <a href="{% url 'login' %}" style="color: #0284c7; font-weight: 600; text-decoration: none;">Log In</a>
+      </div>
+    </div>
+
+    <!-- Bottom Copyright -->
+    <div class="register-footer-info">
+      © 2026 MediCare+ Health Systems. Secure HIPAA-Compliant Registration.
+    </div>
+  </div>
+
+  <!-- Right Side: Testimonial & Showcase -->
+  <div class="register-sidebar-image">
+    <div class="register-sidebar-overlay">
+      <div style="max-width: 480px; color: #ffffff;">
+        
+        <!-- Testimonial Card -->
+        <div class="testimonial-box">
+          <div class="mb-2" style="color: #059669; font-size: 18px;">
+            ★ ★ ★ ★ ★
+          </div>
+          <p style="font-size: 13px; font-weight: 500; line-height: 1.6; color: #334155; margin-bottom: 16px;">
+            "The ease of scheduling through MediCare+ has completely changed how I manage my family's health. It's fast, secure, and incredibly intuitive."
+          </p>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width: 32px; height: 32px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700;">
+              SM
+            </div>
+            <div>
+              <div style="font-size: 13px; font-weight: 600; color: #0f172a;">Sarah J. Miller</div>
+              <div style="font-size: 11px; color: #64748b;">Patient since 2022</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Modern Care for Everyone</h4>
+        <p style="font-size: 13px; color: rgba(255, 255, 255, 0.85); line-height: 1.6;">
+          Experience a healthcare platform that prioritizes your time and data security.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

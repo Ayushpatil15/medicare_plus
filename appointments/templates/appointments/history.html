@@ -1,0 +1,259 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Appointment History{% endblock %}
+{% block page_title %}Appointment History{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Top bar actions -->
+  <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+    <div>
+      <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin-bottom:4px;">Appointment History</h2>
+      <p style="color:#64748b; font-size:14px; margin:0;">Manage and track your healthcare journey with MediCare+.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary px-3 py-2" style="border:1.5px solid #e2e8f0; border-radius:8px; font-size:13px; font-weight:600; color:#475569;"><i class="bi bi-download me-2"></i>Export Records</button>
+      <a href="{% url 'doctor_list' %}" class="btn btn-primary px-3 py-2" style="background:#2563eb; border-radius:8px; font-size:13px; font-weight:600;"><i class="bi bi-plus-lg me-2"></i>New Appointment</a>
+    </div>
+  </div>
+
+  <!-- KPI summary cards -->
+  <div class="col-12">
+    <div class="row g-3">
+      <!-- Total Visits -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Total Visits</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ appointments.count|stringformat:"02d" }}</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:8px;">All history</div>
+            </div>
+            <div style="width:40px; height:40px; background:#eff6ff; color:#2563eb; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-calendar3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Upcoming</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ current_status|default:"02" }}</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:8px;">Scheduled visits</div>
+            </div>
+            <div style="width:40px; height:40px; background:#ecfdf5; color:#059669; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Departments -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Departments</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">06</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:8px;">Consulted clinics</div>
+            </div>
+            <div style="width:40px; height:40px; background:#f5f3ff; color:#6366f1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-grid-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Score -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Health Score</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">92%</div>
+              <div style="font-size:11px; color:#059669; margin-top:8px; font-weight:600;">Optimal range</div>
+            </div>
+            <div style="width:40px; height:40px; background:#fff1f2; color:#f43f5e; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-heart-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Row -->
+  <div class="col-12">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:6px; display:block;">Search Appointments</label>
+          <input type="text" name="search" placeholder="Dr. Smith, Cardiology..." class="form-control border-1" style="background:#f8fafc; border-color:#e2e8f0; border-radius:8px; font-size:13px; padding:10px;">
+        </div>
+
+        <div class="col-md-3">
+          <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:6px; display:block;">Department</label>
+          <select name="specialization" class="form-select border-1" style="background:#f8fafc; border-color:#e2e8f0; border-radius:8px; font-size:13px; padding:10px;">
+            <option value="">All Departments</option>
+            {% for status, label in status_choices %}
+              <option value="{{ status }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:6px; display:block;">Status</label>
+          <select name="status" class="form-select border-1" style="background:#f8fafc; border-color:#e2e8f0; border-radius:8px; font-size:13px; padding:10px;">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-primary w-100" style="background:#2563eb; padding:11px; border-radius:8px; font-size:13px; font-weight:600;">Apply Filters</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Appointments Table -->
+  <div class="col-12">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle" style="border-color:#e2e8f0;">
+          <thead>
+            <tr>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Healthcare Provider</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Department</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Date & Time</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Status</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase; text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if appointments %}
+              {% for appt in appointments %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:1px solid #fff; overflow:hidden; flex-shrink:0;">
+                      {% if appt.doctor.user.username == 'dr_sarah_mitchell' %}
+                        <img src="{% static 'images/dr_sarah_jenkins.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif appt.doctor.user.username == 'dr_james_okafor' %}
+                        <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif appt.doctor.user.username == 'dr_priya_sharma' %}
+                        <img src="{% static 'images/dr_elena_rodriguez.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif appt.doctor.user.username == 'dr_ahmed_hassan' %}
+                        <img src="{% static 'images/dr_marcus_chen.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% else %}
+                        <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% endif %}
+                    </div>
+                    <div>
+                      <div style="font-size:14px; font-weight:700; color:#0f172a;">Dr. {{ appt.doctor.user.full_name }}</div>
+                      <div style="font-size:11px; color:#94a3b8;">{{ appt.doctor.specialization }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">{{ appt.doctor.specialization }}</span>
+                </td>
+                <td>
+                  <div style="font-size:13px; color:#334155; font-weight:600;">{{ appt.date|date:"M d, Y" }}</div>
+                  <div style="font-size:11px; color:#64748b;">{{ appt.time_slot|time:"H:i A" }}</div>
+                </td>
+                <td>
+                  {% if appt.status == 'pending' %}
+                    <span class="badge" style="background:#fef3c7; color:#d97706; font-weight:700;">● Pending</span>
+                  {% elif appt.status == 'confirmed' %}
+                    <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">● Upcoming</span>
+                  {% elif appt.status == 'completed' %}
+                    <span class="badge" style="background:#dcfce7; color:#059669; font-weight:700;">✓ Completed</span>
+                  {% else %}
+                    <span class="badge" style="background:#fee2e2; color:#ef4444; font-weight:700;">✕ Cancelled</span>
+                  {% endif %}
+                </td>
+                <td style="text-align:right;">
+                  <div class="d-flex justify-content-end gap-2">
+                    {% if appt.status == 'completed' %}
+                      {% if appt.prescription %}
+                        <a href="{% url 'prescription_detail' appt.prescription.pk %}" class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; font-size:11px; font-weight:600;"><i class="bi bi-file-medical me-1"></i>Prescription</a>
+                      {% endif %}
+                      {% if appt.reviews.all %}
+                        <span class="text-success" style="font-size:11px; font-weight:600;"><i class="bi bi-star-fill text-warning me-1"></i>Reviewed</span>
+                      {% else %}
+                        <a href="{% url 'review_create' appt.doctor.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:6px; font-size:11px; font-weight:600;"><i class="bi bi-star me-1"></i>Review</a>
+                      {% endif %}
+                    {% elif appt.status == 'cancelled' %}
+                      <a href="{% url 'book_appointment' appt.doctor.pk %}" class="btn btn-sm text-white" style="background:#2563eb; border-radius:6px; font-size:11px; font-weight:600; padding:6px 12px;">Rebook</a>
+                    {% else %}
+                      <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; font-size:11px; font-weight:600; color:#475569; padding:6px 12px;">Manage</a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <!-- Mock row matching mockup 12 -->
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:1px solid #fff; overflow:hidden;">
+                      <img src="{% static 'images/dr_sarah_jenkins.png' %}">
+                    </div>
+                    <div>
+                      <div style="font-size:14px; font-weight:700; color:#0f172a;">Dr. Sarah Mitchell</div>
+                      <div style="font-size:11px; color:#94a3b8;">Cardiologist</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">Cardiology</span>
+                </td>
+                <td>
+                  <div style="font-size:13px; color:#334155; font-weight:600;">Oct 24, 2023</div>
+                  <div style="font-size:11px; color:#64748b;">10:30 AM</div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">● Upcoming</span>
+                </td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; font-size:11px; font-weight:600; color:#475569; padding:6px 12px;">Manage</button>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <nav class="d-flex justify-content-between align-items-center mt-4">
+        <span style="font-size:12px; color:#64748b;">Showing 1 to 10 of {{ page_obj.paginator.count }} entries</span>
+        <ul class="pagination mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

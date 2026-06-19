@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+
+{% block title %}Reviews — Dr. {{ doctor.user.full_name }}{% endblock %}
+{% block page_title %}Reviews{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card text-center">
+      <div class="card-body py-4">
+        <div class="doctor-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:24px;">
+          {{ doctor.user.first_name|slice:":1"|upper }}{{ doctor.user.last_name|slice:":1"|upper }}
+        </div>
+        <h5>Dr. {{ doctor.user.full_name }}</h5>
+        <span class="specialization-badge">{{ doctor.specialization }}</span>
+        <div class="mt-3" style="font-size:32px; color:var(--warning);">{{ doctor.rating }}</div>
+        <div style="font-size:13px; color:var(--text-muted);">out of 5.0</div>
+        <div class="mt-2">
+          <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline-primary btn-sm" id="btn-back-to-doctor">View Profile</a>
+          {% if request.user.is_patient %}
+          <a href="{% url 'review_create' doctor.pk %}" class="btn btn-primary btn-sm ms-1" id="btn-write-review">Write Review</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-star-half me-2 text-warning"></i>All Reviews ({{ page_obj.paginator.count }})</div>
+      <div class="card-body">
+        {% if reviews %}
+          {% for review in reviews %}
+          <div style="padding:18px 0; {% if not forloop.last %}border-bottom:1px solid var(--border-glass);{% endif %}">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <span style="font-weight:600; font-size:14px;">{{ review.patient.full_name }}</span>
+                <div style="font-size:12px; color:var(--text-muted);">{{ review.created_at|date:"d M Y" }}</div>
+              </div>
+              <div style="font-size:18px; color:var(--warning);">
+                {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}<span style="color:var(--text-muted);">☆</span>{% endif %}{% endfor %}
+              </div>
+            </div>
+            <p style="font-size:13px; color:var(--text-secondary); margin:0; line-height:1.7;">
+              {{ review.comment|default:"(No comment provided)" }}
+            </p>
+          </div>
+          {% endfor %}
+
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+          <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination">
+              {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+              {% endif %}
+              {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                  <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+              {% endfor %}
+              {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+          {% endif %}
+        {% else %}
+          <div class="text-center py-4">
+            <div style="font-size:40px; margin-bottom:12px;">⭐</div>
+            <p style="color:var(--text-muted);">No reviews yet for this doctor.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

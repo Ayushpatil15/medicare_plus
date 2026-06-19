@@ -1,0 +1,240 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left Side Area -->
+  <div class="col-xl-8 col-lg-7 d-flex flex-column gap-4">
+    <!-- Welcome Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h2 style="font-size:26px; font-weight:800; color:#0f172a; margin-bottom:4px;">Welcome back, {{ request.user.first_name|default:request.user.username }}</h2>
+        <p style="color:#64748b; font-size:14px; margin:0;">Here's what's happening with your health profile today.</p>
+      </div>
+      <a href="{% url 'doctor_list' %}" class="btn btn-primary px-4 py-2" id="btn-dashboard-book" style="background:#2563eb; border-radius:8px; font-size:13px; font-weight:600;">
+        <i class="bi bi-plus-lg me-2"></i>Book Appointment
+      </a>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:12px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Upcoming Appointments</div>
+              <div style="font-size:36px; font-weight:800; color:#0f172a; line-height:1;">{{ upcoming_count|stringformat:"02d" }}</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:8px;">
+                {% if upcoming_appointments %}
+                  Next: {{ upcoming_appointments.0.date|date:"D, d M" }}
+                {% else %}
+                  No scheduled visits
+                {% endif %}
+              </div>
+            </div>
+            <div style="width:40px; height:40px; background:#eff6ff; color:#2563eb; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-calendar3"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:12px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Active Prescriptions</div>
+              <div style="font-size:36px; font-weight:800; color:#0f172a; line-height:1;">{{ active_prescriptions_count|stringformat:"02d" }}</div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:8px;">Refills available</div>
+            </div>
+            <div style="width:40px; height:40px; background:#ecfdf5; color:#059669; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-capsule"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:12px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Health Index</div>
+              <div style="font-size:36px; font-weight:800; color:#0f172a; line-height:1;">{{ health_index }}%</div>
+              <div style="font-size:11px; color:#059669; margin-top:8px; font-weight:600;">Optimal range</div>
+            </div>
+            <div style="width:40px; height:40px; background:#fff1f2; color:#f43f5e; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-heart-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scheduled Appointments -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Scheduled Appointments</h4>
+        <a href="{% url 'appointment_list' %}" style="font-size:13px; font-weight:600; color:#2563eb; text-decoration:none;">View Calendar</a>
+      </div>
+
+      <div class="d-flex flex-column gap-3">
+        {% if upcoming_appointments %}
+          {% for appt in upcoming_appointments %}
+          <div class="d-flex flex-wrap align-items-center justify-content-between border-0 p-3" style="background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <!-- Date Badge -->
+              <div class="text-center" style="width:56px; padding:8px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.01);">
+                <div style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">{{ appt.date|date:"M" }}</div>
+                <div style="font-size:18px; font-weight:800; color:#0f172a; line-height:1.1; margin-top:2px;">{{ appt.date|date:"d" }}</div>
+              </div>
+              <!-- Info -->
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-size:10px; font-weight:700;">{{ appt.reason|default:"General Consult"|truncatechars:18 }}</span>
+                  <span style="font-size:11px; color:#94a3b8;">• 30 mins</span>
+                </div>
+                <div style="font-size:14px; font-weight:700; color:#0f172a; margin-top:4px;">Dr. {{ appt.doctor.user.full_name }}</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;"><i class="bi bi-geo-alt me-1"></i>Clinical Room {{ forloop.counter|add:100 }}</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3 mt-3 mt-sm-0">
+              <span style="font-size:15px; font-weight:700; color:#0f172a;">{{ appt.time_slot|time:"H:i" }}</span>
+              {% if appt.status == 'confirmed' %}
+                <button class="btn btn-sm" style="background:#059669; color:#fff; border-radius:8px; font-size:12px; padding:6px 16px;">Join Link</button>
+              {% else %}
+                <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary" style="border-radius:8px; font-size:12px; padding:6px 16px;">View Details</a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4">
+            <div style="font-size:36px; margin-bottom:12px;">📅</div>
+            <p style="color:#64748b; font-size:13px; margin:0;">No appointments scheduled for today.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Health Insights & Alerts -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Health Insights & Alerts</h4>
+        <span class="badge" style="background:#fee2e2; color:#ef4444; font-weight:700; font-size:11px;">⚠️ 1 Alert</span>
+      </div>
+
+      <div class="d-flex flex-column gap-3">
+        <!-- Alert 1 -->
+        <div class="d-flex gap-3 p-3" style="background:#fff5f5; border-radius:12px; border:1px solid #fee2e2;">
+          <div style="width:36px; height:36px; background:#fee2e2; color:#ef4444; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">
+            <i class="bi bi-bell-fill"></i>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:13px; color:#991b1b;">Lab Results Pending</div>
+            <div style="font-size:12px; color:#c53030; margin-top:2px; line-height:1.5;">Your blood work results from Oct 5th are now ready for review. Please contact Dr. Jenkins' office.</div>
+          </div>
+        </div>
+
+        <!-- Alert 2 -->
+        <div class="d-flex gap-3 p-3" style="background:#f0fdf4; border-radius:12px; border:1px solid #dcfce7;">
+          <div style="width:36px; height:36px; background:#dcfce7; color:#15803d; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:13px; color:#166534;">Vaccination Updated</div>
+            <div style="font-size:12px; color:#15803d; margin-top:2px; line-height:1.5;">Your annual flu shot has been successfully recorded in your digital health passport.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side Area -->
+  <div class="col-xl-4 col-lg-5 d-flex flex-column gap-4">
+    <!-- Recent Records Card -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin-bottom:20px;">Recent Records</h4>
+
+      <div class="d-flex flex-column gap-3 mb-4">
+        <!-- Record 1 -->
+        <a href="#" class="d-flex align-items-center justify-content-between p-2" style="text-decoration:none; border-radius:8px; transition:background 0.2s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:36px; height:36px; background:#eff6ff; color:#2563eb; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+              <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:#0f172a;">MRI Scan Report</div>
+              <div style="font-size:11px; color:#64748b;">Radiology • Oct 02</div>
+            </div>
+          </div>
+          <i class="bi bi-chevron-right text-muted" style="font-size:12px;"></i>
+        </a>
+
+        <!-- Record 2 -->
+        <a href="#" class="d-flex align-items-center justify-content-between p-2" style="text-decoration:none; border-radius:8px; transition:background 0.2s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:36px; height:36px; background:#ecfdf5; color:#059669; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+              <i class="bi bi-activity"></i>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:#0f172a;">Blood Chemistry</div>
+              <div style="font-size:11px; color:#64748b;">Lab Work • Sep 28</div>
+            </div>
+          </div>
+          <i class="bi bi-chevron-right text-muted" style="font-size:12px;"></i>
+        </a>
+
+        <!-- Record 3 -->
+        <a href="#" class="d-flex align-items-center justify-content-between p-2" style="text-decoration:none; border-radius:8px; transition:background 0.2s ease;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:36px; height:36px; background:#fff1f2; color:#f43f5e; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+              <i class="bi bi-prescription2"></i>
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:700; color:#0f172a;">Prescription Update</div>
+              <div style="font-size:11px; color:#64748b;">Pharmacy • Sep 20</div>
+            </div>
+          </div>
+          <i class="bi bi-chevron-right text-muted" style="font-size:12px;"></i>
+        </a>
+      </div>
+
+      <button class="btn btn-outline-secondary w-100" style="border:1.5px solid #e2e8f0; border-radius:8px; font-size:13px; font-weight:600; color:#475569; padding:10px;">
+        View All Records
+      </button>
+    </div>
+
+    <!-- Vitals Snapshot -->
+    <div class="card border-0" style="background:#2563eb; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; color:#ffffff;">
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:20px;">Vitals Snapshot</h4>
+
+      <div class="d-flex flex-column gap-4">
+        <!-- BP -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-size:12px; color:rgba(255,255,255,0.85); font-weight:500;">Blood Pressure</span>
+            <span style="font-size:15px; font-weight:700;">120/80 <span style="font-size:11px; font-weight:400;">mmHg</span></span>
+          </div>
+          <div class="progress" style="height:6px; background:rgba(255,255,255,0.25); border-radius:10px;">
+            <div class="progress-bar" style="width:75%; background:#ffffff; border-radius:10px;"></div>
+          </div>
+        </div>
+
+        <!-- Heart Rate -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-size:12px; color:rgba(255,255,255,0.85); font-weight:500;">Heart Rate</span>
+            <span style="font-size:15px; font-weight:700;">72 <span style="font-size:11px; font-weight:400;">BPM</span></span>
+          </div>
+          <div class="progress" style="height:6px; background:rgba(255,255,255,0.25); border-radius:10px;">
+            <div class="progress-bar" style="width:60%; background:#22d3ee; border-radius:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

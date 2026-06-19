@@ -1,0 +1,295 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Patient Records{% endblock %}
+{% block page_title %}Patient Records{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+  
+  .patient-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .patient-card:hover {
+    background: #f8fafc;
+  }
+  .patient-card.active {
+    border-color: #2563eb !important;
+    background: #eff6ff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+  }
+  
+  .vital-kpi-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  
+  .timeline-history {
+    position: relative;
+    padding-left: 24px;
+    border-left: 2px solid #e2e8f0;
+    margin-left: 12px;
+  }
+  .timeline-history-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .timeline-history-item::before {
+    content: '';
+    position: absolute;
+    left: -31px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #2563eb;
+    border: 2px solid #ffffff;
+  }
+  .timeline-history-item.vaccine::before {
+    background: #6366f1;
+  }
+  .timeline-history-item.sprain::before {
+    background: #10b981;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left Side: Patient List -->
+  <div class="col-xl-4 col-lg-5 d-flex flex-column gap-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Patient List</h4>
+      <button class="btn btn-sm btn-link text-decoration-none" style="font-size:12px; color:#64748b; font-weight:600;"><i class="bi bi-funnel me-1"></i>Filter</button>
+    </div>
+
+    <!-- Search input -->
+    <div class="input-group">
+      <span class="input-group-text border-1" style="background:#f8fafc; border-color:#e2e8f0;"><i class="bi bi-search text-muted"></i></span>
+      <input type="text" placeholder="Search patients, IDs, or symptoms..." class="form-control border-1" style="background:#f8fafc; border-color:#e2e8f0; font-size:13px; padding:10px;">
+    </div>
+
+    <div class="d-flex flex-column gap-2" style="overflow-y:auto; max-height:calc(100vh - 240px);">
+      <!-- Patient Item 1 (Selected) -->
+      <div class="patient-card active">
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:10px; font-weight:700; color:#94a3b8;">ID: #8829-X</span>
+          <span style="font-size:10px; color:#64748b;">Last visit: 2 days ago</span>
+        </div>
+        <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin:8px 0 4px;">Sarah Jenkins</h5>
+        <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Hypertension, Chronic Fatigue</p>
+        <span class="badge" style="background:#fee2e2; color:#ef4444; font-size:10px; font-weight:700;">⚠ High Priority</span>
+      </div>
+
+      <!-- Patient Item 2 -->
+      <div class="patient-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:10px; font-weight:700; color:#94a3b8;">ID: #7712-A</span>
+          <span style="font-size:10px; color:#64748b;">Last visit: 1 week ago</span>
+        </div>
+        <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin:8px 0 4px;">Michael Thorne</h5>
+        <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Type 2 Diabetes Management</p>
+        <span class="badge" style="background:#dcfce7; color:#15803d; font-size:10px; font-weight:700;">✓ Stable</span>
+      </div>
+
+      <!-- Patient Item 3 -->
+      <div class="patient-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:10px; font-weight:700; color:#94a3b8;">ID: #5543-C</span>
+          <span style="font-size:10px; color:#64748b;">Last visit: 3 hours ago</span>
+        </div>
+        <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin:8px 0 4px;">Elena Rodriguez</h5>
+        <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Post-op Recovery (Orthopedic)</p>
+        <span class="badge" style="background:#eff6ff; color:#2563eb; font-size:10px; font-weight:700;">✓ Pending Lab</span>
+      </div>
+
+      <!-- Loop through actual DB patients if any -->
+      {% for patient in patients %}
+        {% if patient.username != 'demo_patient' %}
+        <div class="patient-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="font-size:10px; font-weight:700; color:#94a3b8;">ID: #{{ patient.pk|add:5300 }}</span>
+            <span style="font-size:10px; color:#64748b;">Last visit: 1 month ago</span>
+          </div>
+          <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin:8px 0 4px;">{{ patient.full_name }}</h5>
+          <p style="font-size:12px; color:#64748b; margin:0 0 10px;">Routine Checkup</p>
+          <span class="badge bg-secondary" style="font-size:10px; font-weight:700;">✓ Routine</span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Side: Patient Detail View -->
+  <div class="col-xl-8 col-lg-7 d-flex flex-column gap-4">
+    <!-- Profile summary -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div class="row g-4 align-items-center">
+        <div class="col-sm-2 text-center text-sm-start">
+          <div style="width:72px; height:72px; border-radius:50%; background:#e0f2fe; overflow:hidden; margin:0 auto;">
+            <img src="{% static 'images/register_bg.png' %}" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <h3 style="font-size:20px; font-weight:800; color:#0f172a; margin-bottom:6px;">Sarah Jenkins</h3>
+          <div style="font-size:13px; color:#64748b; font-weight:500;">
+            42 Years <span style="color:#cbd5e1; margin:0 6px;">|</span> Female <span style="color:#cbd5e1; margin:0 6px;">|</span> O+ Negative
+          </div>
+        </div>
+        <div class="col-sm-4 text-center text-sm-end">
+          <button class="btn btn-primary btn-sm mb-2 mb-sm-0" style="background:#2563eb; border-radius:8px; font-size:12px; font-weight:600;"><i class="bi bi-file-earmark-medical me-1"></i>Create Prescription</button>
+          <button class="btn btn-outline-secondary btn-sm ms-1" style="border:1.5px solid #e2e8f0; border-radius:8px; font-size:12px; font-weight:600; color:#475569;"><i class="bi bi-pencil me-1"></i>Update Record</button>
+        </div>
+        <div class="col-12 border-top pt-3" style="border-color:#f1f5f9 !important;">
+          <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;">Primary Diagnosis</div>
+          <p style="font-size:13px; color:#475569; line-height:1.6; margin:0;">
+            Essential (primary) hypertension. History of mild chronic fatigue syndrome. Non-smoker, active lifestyle but high work-related stress levels.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vitals snapshot row -->
+    <div class="row g-3">
+      <!-- HR -->
+      <div class="col-sm-3 col-6">
+        <div class="vital-kpi-card">
+          <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Heart Rate</div>
+          <div style="font-size:22px; font-weight:800; color:#0f172a; margin:8px 0 4px;">78 <span style="font-size:12px; font-weight:500; color:#64748b;">bpm</span></div>
+          <span style="font-size:11px; color:#059669; font-weight:600;"><i class="bi bi-arrow-down me-1"></i>Normal range</span>
+        </div>
+      </div>
+      <!-- BP -->
+      <div class="col-sm-3 col-6">
+        <div class="vital-kpi-card" style="border-color:#fee2e2; background:#fff5f5;">
+          <div style="font-size:10px; font-weight:700; color:#ef4444; text-transform:uppercase;">Blood Pressure</div>
+          <div style="font-size:22px; font-weight:800; color:#991b1b; margin:8px 0 4px;">145/92 <span style="font-size:12px; font-weight:500; color:#c53030;">mmHg</span></div>
+          <span style="font-size:11px; color:#ef4444; font-weight:600;"><i class="bi bi-arrow-up me-1"></i>Elevated</span>
+        </div>
+      </div>
+      <!-- Temp -->
+      <div class="col-sm-3 col-6">
+        <div class="vital-kpi-card">
+          <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Temp</div>
+          <div style="font-size:22px; font-weight:800; color:#0f172a; margin:8px 0 4px;">98.6 <span style="font-size:12px; font-weight:500; color:#64748b;">°F</span></div>
+          <span style="font-size:11px; color:#059669; font-weight:600;">✓ Stable</span>
+        </div>
+      </div>
+      <!-- SPO2 -->
+      <div class="col-sm-3 col-6">
+        <div class="vital-kpi-card">
+          <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">SPO2</div>
+          <div style="font-size:22px; font-weight:800; color:#0f172a; margin:8px 0 4px;">99 <span style="font-size:12px; font-weight:500; color:#64748b;">%</span></div>
+          <span style="font-size:11px; color:#2563eb; font-weight:600;">✓ Excellent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Medical History & Lab results row -->
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; height:100%;">
+          <h4 style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:20px;">Medical History</h4>
+          
+          <div class="timeline-history">
+            <!-- Timeline Item 1 -->
+            <div class="timeline-history-item">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span style="font-size:13px; font-weight:700; color:#0f172a;">Hypertension Diagnosis</span>
+                <span style="font-size:11px; color:#94a3b8;">Oct 2023</span>
+              </div>
+              <p style="font-size:12px; color:#64748b; line-height:1.5; margin:0;">
+                Confirmed stage 1 hypertension during annual checkup. Prescribed Lisinopril 10mg.
+              </p>
+            </div>
+
+            <!-- Timeline Item 2 -->
+            <div class="timeline-history-item vaccine">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span style="font-size:13px; font-weight:700; color:#0f172a;">Influenza Vaccination</span>
+                <span style="font-size:11px; color:#94a3b8;">Sept 2023</span>
+              </div>
+              <p style="font-size:12px; color:#64748b; line-height:1.5; margin:0;">
+                Annual flu shot administered without complications.
+              </p>
+            </div>
+
+            <!-- Timeline Item 3 -->
+            <div class="timeline-history-item sprain">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span style="font-size:13px; font-weight:700; color:#0f172a;">Ankle Sprain (Grade 2)</span>
+                <span style="font-size:11px; color:#94a3b8;">May 2023</span>
+              </div>
+              <p style="font-size:12px; color:#64748b; line-height:1.5; margin:0;">
+                Sports injury during jogging. Treated with RICE and 4 weeks physical therapy.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; height:100%;">
+          <h4 style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:20px;">Recent Lab Results</h4>
+
+          <div class="d-flex flex-column gap-3">
+            <!-- Lab 1 -->
+            <div class="d-flex align-items-center justify-content-between p-2 border" style="border-radius:10px; border-color:#e2e8f0 !important;">
+              <div class="d-flex align-items-center gap-3">
+                <div style="width:36px; height:36px; background:#eff6ff; color:#2563eb; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                  <i class="bi bi-file-earmark-medical"></i>
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:#0f172a;">Complete Blood Count</div>
+                  <div style="font-size:11px; color:#94a3b8;">Conducted on Jan 12, 2024</div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-link text-muted p-0" style="font-size:16px;"><i class="bi bi-download"></i></button>
+            </div>
+
+            <!-- Lab 2 -->
+            <div class="d-flex align-items-center justify-content-between p-2 border" style="border-radius:10px; border-color:#e2e8f0 !important;">
+              <div class="d-flex align-items-center gap-3">
+                <div style="width:36px; height:36px; background:#eff6ff; color:#2563eb; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                  <i class="bi bi-droplet-half"></i>
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:#0f172a;">Lipid Panel</div>
+                  <div style="font-size:11px; color:#94a3b8;">Conducted on Jan 10, 2024</div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-link text-muted p-0" style="font-size:16px;"><i class="bi bi-download"></i></button>
+            </div>
+
+            <!-- Lab 3 -->
+            <div class="d-flex align-items-center justify-content-between p-2 border" style="border-radius:10px; border-color:#e2e8f0 !important;">
+              <div class="d-flex align-items-center gap-3">
+                <div style="width:36px; height:36px; background:#eff6ff; color:#2563eb; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px;">
+                  <i class="bi bi-activity"></i>
+                </div>
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:#0f172a;">Kidney Function Test</div>
+                  <div style="font-size:11px; color:#94a3b8;">Conducted on Dec 22, 2023</div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-link text-muted p-0" style="font-size:16px;"><i class="bi bi-download"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

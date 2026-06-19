@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+
+{% block title %}Prescriptions{% endblock %}
+{% block page_title %}Prescriptions{% endblock %}
+
+{% block content %}
+{% if prescriptions %}
+<div class="row g-4">
+  {% for rx in prescriptions %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-medical me-2 text-success"></i>Rx #{{ rx.pk }}</span>
+        <small style="color:var(--text-muted);">{{ rx.created_at|date:"d M Y" }}</small>
+      </div>
+      <div class="card-body">
+        <div style="font-size:12px; color:var(--text-muted);">Patient</div>
+        <div style="font-weight:600; margin-bottom:8px;">{{ rx.appointment.patient.full_name }}</div>
+        <div style="font-size:12px; color:var(--text-muted);">Doctor</div>
+        <div style="font-weight:600; margin-bottom:8px;">Dr. {{ rx.appointment.doctor.user.full_name }}</div>
+        <div style="font-size:12px; color:var(--text-muted);">Appointment Date</div>
+        <div style="font-weight:600; margin-bottom:16px;">{{ rx.appointment.date }}</div>
+        <div class="rx-medicines" style="max-height:80px; overflow:hidden;">{{ rx.medicines|truncatechars:120 }}</div>
+      </div>
+      <div class="card-footer" style="background:transparent; border-color:var(--border-glass);">
+        <div class="d-flex gap-2">
+          <a href="{% url 'prescription_detail' rx.pk %}" class="btn btn-outline-success btn-sm flex-grow-1" id="btn-view-rx-{{ rx.pk }}">
+            <i class="bi bi-eye me-1"></i>View Full
+          </a>
+          {% if request.user.is_doctor %}
+          <a href="{% url 'prescription_edit' rx.pk %}" class="btn btn-outline-secondary btn-sm" id="btn-edit-rx-{{ rx.pk }}">
+            <i class="bi bi-pencil"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <div class="text-center py-5">
+    <div style="font-size:64px; margin-bottom:16px;">💊</div>
+    <h4>No prescriptions yet</h4>
+    <p style="color:var(--text-muted);">
+      {% if request.user.is_patient %}Prescriptions will appear here after your completed appointments.
+      {% else %}You haven't issued any prescriptions yet.{% endif %}
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

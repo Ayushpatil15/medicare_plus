@@ -1,0 +1,112 @@
+{% extends "core/base.html" %}
+
+{% block title %}Find Doctors{% endblock %}
+{% block page_title %}Find Doctors{% endblock %}
+
+{% block topbar_actions %}
+  <span style="font-size:13px; color:var(--text-muted);">{{ page_obj.paginator.count }} doctor{{ page_obj.paginator.count|pluralize }} available</span>
+{% endblock %}
+
+{% block content %}
+<!-- Search & filter bar -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" id="doctor-search-form" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Search</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:rgba(255,255,255,0.05); border-color:var(--border-glass); color:var(--text-muted);">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search by name or specialization..." id="doctor-search-input">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Specialization</label>
+        <select name="specialization" class="form-select" id="specialization-filter">
+          <option value="">All Specializations</option>
+          {% for key, label in specializations %}
+            <option value="{{ key }}" {% if selected_spec == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100" id="btn-search-doctors">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Doctor grid -->
+{% if doctors %}
+  <div class="row g-4">
+    {% for doctor in doctors %}
+    <div class="col-md-6 col-xl-4">
+      <div class="doctor-card">
+        <div class="doctor-card-header">
+          <div class="doctor-avatar">
+            {{ doctor.user.first_name|slice:":1"|upper }}{{ doctor.user.last_name|slice:":1"|upper }}
+          </div>
+          <h5 class="mb-1">Dr. {{ doctor.user.full_name }}</h5>
+          <span class="specialization-badge">{{ doctor.specialization }}</span>
+        </div>
+        <div class="doctor-card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span style="font-size:13px; color:var(--text-muted);">
+              <i class="bi bi-briefcase me-1"></i>{{ doctor.experience_years }} years exp.
+            </span>
+            <span style="font-size:13px; color:var(--warning);">
+              {% for i in "12345" %}{% if forloop.counter <= doctor.rating|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}
+              <small style="color:var(--text-muted);">({{ doctor.rating }})</small>
+            </span>
+          </div>
+          <div class="mb-3" style="font-size:13px; color:var(--text-muted);">
+            <i class="bi bi-mortarboard me-1"></i>{{ doctor.qualification|truncatechars:50 }}
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <div style="font-size: 15px; font-weight: 700; color: var(--success);">
+              ₹{{ doctor.consultation_fee }}
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{% url 'doctor_detail' doctor.pk %}" class="btn btn-outline-primary btn-sm" id="btn-view-doctor-{{ doctor.pk }}">View Profile</a>
+              {% if user.is_patient %}
+              <a href="{% url 'book_appointment' doctor.pk %}" class="btn btn-primary btn-sm" id="btn-book-doctor-{{ doctor.pk }}">Book</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&specialization={{ selected_spec }}">&laquo;</a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}&search={{ search }}&specialization={{ selected_spec }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&specialization={{ selected_spec }}">&raquo;</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+{% else %}
+  <div class="text-center py-5">
+    <div style="font-size: 64px; margin-bottom: 16px;">🔍</div>
+    <h4>No doctors found</h4>
+    <p style="color:var(--text-muted);">Try adjusting your search or filter.</p>
+    <a href="{% url 'doctor_list' %}" class="btn btn-outline-primary mt-2">Clear Filters</a>
+  </div>
+{% endif %}
+{% endblock %}

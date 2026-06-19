@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if editing %}Edit{% else %}Create{% endif %} Prescription{% endblock %}
+{% block page_title %}{% if editing %}Edit{% else %}New{% endif %} Prescription{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-calendar-event me-2 text-primary"></i>Appointment</div>
+      <div class="card-body" style="font-size:13px;">
+        <div style="color:var(--text-muted);">Patient</div>
+        <div style="font-weight:600; margin-bottom:12px;">{{ appointment.patient.full_name }}</div>
+        <div style="color:var(--text-muted);">Date</div>
+        <div style="font-weight:600; margin-bottom:12px;">{{ appointment.date }}</div>
+        <div style="color:var(--text-muted);">Time</div>
+        <div style="font-weight:600;">{{ appointment.time_slot|time:"H:i" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-capsule me-2 text-success"></i>
+        {% if editing %}Update Prescription{% else %}Issue Prescription{% endif %}
+      </div>
+      <div class="card-body">
+        <form method="post" id="prescription-form">
+          {% csrf_token %}
+          {% crispy form %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

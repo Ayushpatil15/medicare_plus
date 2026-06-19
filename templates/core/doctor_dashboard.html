@@ -1,0 +1,133 @@
+{% extends "core/base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+{% if no_profile %}
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <div style="font-size: 48px; margin-bottom: 16px;">👨‍⚕️</div>
+      <h4>Doctor profile not set up yet</h4>
+      <p style="color: var(--text-muted);">Please ask the administrator to complete your doctor profile.</p>
+      <a href="/admin/" class="btn btn-primary">Go to Admin</a>
+    </div>
+  </div>
+{% else %}
+
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary-soft"><i class="bi bi-calendar-check"></i></div>
+      <div>
+        <div class="stat-value">{{ total_appointments }}</div>
+        <div class="stat-label">Total Appointments</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning-soft"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-value">{{ pending_count }}</div>
+        <div class="stat-label">Awaiting Confirmation</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-info-soft"><i class="bi bi-person-check"></i></div>
+      <div>
+        <div class="stat-value">{{ confirmed_count }}</div>
+        <div class="stat-label">Confirmed Today</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success-soft"><i class="bi bi-star"></i></div>
+      <div>
+        <div class="stat-value">{{ doctor.rating }}</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Today's appointments -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-sun me-2 text-warning"></i>Today's Schedule
+      </div>
+      <div class="card-body p-0">
+        {% if todays_appointments %}
+          {% for appt in todays_appointments %}
+          <div class="appt-timeline-item px-4">
+            <div class="appt-time-badge">{{ appt.time_slot|time:"H:i" }}</div>
+            <div class="flex-grow-1">
+              <div style="font-weight:600;">{{ appt.patient.full_name }}</div>
+              <div style="font-size:12px; color:var(--text-muted);" class="text-truncate">{{ appt.reason|truncatewords:8 }}</div>
+              <span class="badge badge-{{ appt.status }} mt-1">{{ appt.get_status_display }}</span>
+            </div>
+            <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-outline-primary btn-sm">Manage</a>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-5">
+            <div style="font-size: 40px; margin-bottom: 12px;">☀️</div>
+            <p style="color: var(--text-muted);">No appointments scheduled for today.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly schedule + upcoming -->
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-calendar-week me-2 text-info"></i>My Weekly Schedule</div>
+      <div class="card-body">
+        {% if schedules %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for sched in schedules %}
+            <div style="background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.2); border-radius: 8px; padding: 8px 14px; font-size: 12px;">
+              <div style="font-weight: 700; color: var(--primary);">{{ sched.get_day_of_week_display }}</div>
+              <div style="color: var(--text-muted);">{{ sched.start_time|time:"H:i" }} – {{ sched.end_time|time:"H:i" }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color: var(--text-muted); font-size: 13px;">No schedule set. Contact admin to add your availability.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock me-2 text-primary"></i>Upcoming</span>
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_appointments %}
+          {% for appt in upcoming_appointments|slice:":5" %}
+          <div class="appt-timeline-item px-4">
+            <div class="appt-time-badge">{{ appt.date|date:"d M" }}<br><small>{{ appt.time_slot|time:"H:i" }}</small></div>
+            <div class="flex-grow-1">
+              <div style="font-weight:600; font-size:13px;">{{ appt.patient.full_name }}</div>
+              <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+            </div>
+            <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-primary">→</a>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4" style="color: var(--text-muted); font-size: 13px;">No upcoming appointments.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

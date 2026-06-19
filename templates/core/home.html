@@ -1,0 +1,80 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Welcome{% endblock %}
+{% block meta_description %}MediCare+ — Book doctor appointments online. Expert care, hassle-free scheduling.{% endblock %}
+
+{% block unauth_content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div style="animation: slideUp 0.6s ease;">
+          <div class="mb-3">
+            <span style="background: rgba(14,165,233,0.15); color: var(--primary); padding: 6px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; border: 1px solid rgba(14,165,233,0.3);">
+              🏥 Trusted Healthcare Platform
+            </span>
+          </div>
+          <h1 style="font-size: clamp(36px, 5vw, 64px); font-weight: 900; line-height: 1.1; margin-bottom: 20px;">
+            Your Health,<br>
+            <span style="background: linear-gradient(135deg, #0ea5e9, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+              Our Priority
+            </span>
+          </h1>
+          <p style="font-size: 17px; color: var(--text-secondary); max-width: 480px; margin-bottom: 32px; line-height: 1.7;">
+            Book appointments with top specialists instantly. Manage prescriptions, track your health history, and connect with the best doctors — all in one place.
+          </p>
+          <div class="d-flex gap-3 flex-wrap">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg" id="btn-get-started">
+              <i class="bi bi-person-plus me-2"></i>Get Started Free
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg" id="btn-sign-in">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; animation: slideUp 0.8s ease;">
+          {% for feature in features %}
+          <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 24px; backdrop-filter: blur(10px);">
+            <div style="font-size: 32px; margin-bottom: 12px;">{{ feature.icon }}</div>
+            <div style="font-weight: 700; margin-bottom: 6px;">{{ feature.title }}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">{{ feature.desc }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row mt-5 g-4">
+      <div class="col-6 col-md-3">
+        <div class="text-center">
+          <div style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, #0ea5e9, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">500+</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Specialist Doctors</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center">
+          <div style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, #10b981, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">10K+</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Appointments Booked</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center">
+          <div style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, #f59e0b, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">4.9★</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Average Rating</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="text-center">
+          <div style="font-size: 32px; font-weight: 900; background: linear-gradient(135deg, #ef4444, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">24/7</div>
+          <div style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Support Available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

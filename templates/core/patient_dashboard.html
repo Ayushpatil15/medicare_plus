@@ -1,0 +1,137 @@
+{% extends "core/base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_title %}Patient Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'doctor_list' %}" class="btn btn-primary btn-sm" id="btn-find-doctor">
+    <i class="bi bi-search me-1"></i>Find Doctor
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary-soft"><i class="bi bi-calendar-check"></i></div>
+      <div>
+        <div class="stat-value">{{ total_appointments }}</div>
+        <div class="stat-label">Total Appointments</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning-soft"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-value">{{ pending_count }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-info-soft"><i class="bi bi-check2-circle"></i></div>
+      <div>
+        <div class="stat-value">{{ confirmed_count }}</div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success-soft"><i class="bi bi-heart-pulse"></i></div>
+      <div>
+        <div class="stat-value">{{ completed_count }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Upcoming appointments -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-event me-2 text-primary"></i>Upcoming Appointments</span>
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-primary btn-sm">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming_appointments %}
+          {% for appt in upcoming_appointments %}
+          <div class="appt-timeline-item px-4">
+            <div class="appt-time-badge">
+              {{ appt.date }}<br>
+              <small>{{ appt.time_slot|time:"H:i" }}</small>
+            </div>
+            <div class="flex-grow-1">
+              <div style="font-weight:600;">Dr. {{ appt.doctor.user.full_name }}</div>
+              <div style="font-size:12px; color:var(--text-muted);">{{ appt.doctor.specialization }}</div>
+              <div class="mt-1">
+                <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+              </div>
+            </div>
+            <div>
+              <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-5">
+            <div style="font-size: 48px; margin-bottom: 12px;">📅</div>
+            <p style="color: var(--text-muted);">No upcoming appointments.<br>Book one now!</p>
+            <a href="{% url 'doctor_list' %}" class="btn btn-primary btn-sm mt-2">Find a Doctor</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick links + stats -->
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-lightning me-2 text-warning"></i>Quick Actions</div>
+      <div class="card-body d-flex flex-column gap-2">
+        <a href="{% url 'doctor_list' %}" class="btn btn-outline-primary w-100 text-start" id="qa-find-doctor">
+          <i class="bi bi-person-badge me-2"></i>Browse Doctors ({{ doctors_count }} available)
+        </a>
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary w-100 text-start" id="qa-appointments">
+          <i class="bi bi-calendar3 me-2"></i>My Appointments
+        </a>
+        <a href="{% url 'prescription_list' %}" class="btn btn-outline-secondary w-100 text-start" id="qa-prescriptions">
+          <i class="bi bi-file-medical me-2"></i>My Prescriptions
+        </a>
+        <a href="{% url 'profile' %}" class="btn btn-outline-secondary w-100 text-start" id="qa-profile">
+          <i class="bi bi-person-circle me-2"></i>Edit Profile
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent appointments -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent History</div>
+      <div class="card-body p-0">
+        {% if recent_appointments %}
+          <ul class="list-group list-group-flush" style="background: transparent;">
+            {% for appt in recent_appointments %}
+            <li class="list-group-item" style="background: transparent; border-color: var(--border-glass); color: var(--text-primary); padding: 12px 20px;">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div style="font-size: 13px; font-weight: 600;">Dr. {{ appt.doctor.user.full_name }}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">{{ appt.date }}</div>
+                </div>
+                <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-center py-4" style="color: var(--text-muted); font-size: 13px;">No appointment history yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Book Appointment — Dr. {{ doctor.user.full_name }}{% endblock %}
+{% block page_title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Doctor summary -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center py-4">
+        <div class="doctor-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:24px;">
+          {{ doctor.user.first_name|slice:":1"|upper }}{{ doctor.user.last_name|slice:":1"|upper }}
+        </div>
+        <h5>Dr. {{ doctor.user.full_name }}</h5>
+        <span class="specialization-badge">{{ doctor.specialization }}</span>
+        <div class="mt-3" style="font-size:13px; color:var(--text-muted);">
+          <div><i class="bi bi-briefcase me-1"></i>{{ doctor.experience_years }} years experience</div>
+          <div class="mt-1" style="font-size:18px; font-weight:700; color:var(--success);">₹{{ doctor.consultation_fee }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking form -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-calendar-plus me-2 text-primary"></i>Select Date & Time</div>
+      <div class="card-body">
+        <div class="alert alert-info mb-4" style="font-size:13px;">
+          <i class="bi bi-info-circle me-2"></i>
+          Select a date first — available time slots will load automatically.
+        </div>
+        <form method="post" id="booking-form">
+          {% csrf_token %}
+          {% crispy form %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.body.dataset.doctorPk = "{{ doctor.pk }}";
+</script>
+{% endblock %}

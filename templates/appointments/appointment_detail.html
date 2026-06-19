@@ -1,0 +1,145 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Appointment #{{ appointment.pk }}{% endblock %}
+{% block page_title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Appointment details -->
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-calendar-event me-2 text-primary"></i>Appointment #{{ appointment.pk }}</span>
+        <span class="badge badge-{{ appointment.status }} fs-6">{{ appointment.get_status_display }}</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-4">
+          <div class="col-sm-6">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Patient</div>
+            <div style="font-weight:600; margin-top:4px;">{{ appointment.patient.full_name }}</div>
+            <div style="font-size:12px; color:var(--text-muted);">{{ appointment.patient.email }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Doctor</div>
+            <div style="font-weight:600; margin-top:4px;">Dr. {{ appointment.doctor.user.full_name }}</div>
+            <div style="font-size:12px; color:var(--text-muted);">{{ appointment.doctor.specialization }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Date</div>
+            <div style="font-weight:600; font-size:15px; margin-top:4px;">{{ appointment.date }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Time Slot</div>
+            <div style="font-weight:600; font-size:15px; margin-top:4px;">{{ appointment.time_slot|time:"H:i" }}</div>
+          </div>
+          <div class="col-12">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Reason for Visit</div>
+            <div style="margin-top:6px; padding:14px; background:rgba(255,255,255,0.04); border-radius:8px; font-size:14px; line-height:1.7;">
+              {{ appointment.reason }}
+            </div>
+          </div>
+          {% if appointment.notes %}
+          <div class="col-12">
+            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.08em;">Doctor's Notes</div>
+            <div style="margin-top:6px; padding:14px; background:rgba(14,165,233,0.06); border:1px solid rgba(14,165,233,0.15); border-radius:8px; font-size:14px; line-height:1.7;">
+              {{ appointment.notes }}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Prescription section -->
+    {% if appointment.status == 'completed' %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-file-medical me-2 text-success"></i>Prescription</div>
+      <div class="card-body">
+        {% if appointment.has_prescription %}
+          <a href="{% url 'prescription_detail' appointment.prescription.pk %}" class="btn btn-outline-success" id="btn-view-rx">
+            <i class="bi bi-eye me-2"></i>View Prescription
+          </a>
+        {% elif request.user.is_doctor %}
+          <a href="{% url 'prescription_create' appointment.pk %}" class="btn btn-success" id="btn-add-rx">
+            <i class="bi bi-plus-lg me-2"></i>Add Prescription
+          </a>
+        {% else %}
+          <p style="color:var(--text-muted); font-size:13px; margin:0;">No prescription issued for this appointment.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Doctor notes form -->
+    {% if request.user.is_doctor and appointment.status != 'cancelled' and notes_form %}
+    <div class="card mt-4">
+      <div class="card-header"><i class="bi bi-pencil me-2 text-secondary"></i>Add/Update Notes</div>
+      <div class="card-body">
+        <form method="post" id="notes-form">
+          {% csrf_token %}
+          {% crispy notes_form %}
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Actions sidebar -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning me-2 text-warning"></i>Actions</div>
+      <div class="card-body d-flex flex-column gap-2">
+        <!-- Doctor actions -->
+        {% if request.user.is_doctor %}
+          {% if appointment.status == 'pending' %}
+            <form method="post" action="{% url 'confirm_appointment' appointment.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-info w-100" id="btn-confirm-appt">
+                <i class="bi bi-check-circle me-2"></i>Confirm Appointment
+              </button>
+            </form>
+          {% endif %}
+          {% if appointment.status == 'confirmed' %}
+            <form method="post" action="{% url 'complete_appointment' appointment.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success w-100" id="btn-complete-appt">
+                <i class="bi bi-check2-all me-2"></i>Mark as Completed
+              </button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        <!-- Cancel (patient or doctor) -->
+        {% if appointment.is_cancellable %}
+          <form method="post" action="{% url 'cancel_appointment' appointment.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger w-100" id="btn-cancel-appt"
+                    data-confirm="Are you sure you want to cancel this appointment?">
+              <i class="bi bi-x-circle me-2"></i>Cancel Appointment
+            </button>
+          </form>
+        {% endif %}
+
+        <hr style="border-color:var(--border-glass);">
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-secondary" id="btn-back-list">
+          <i class="bi bi-arrow-left me-2"></i>Back to List
+        </a>
+        <a href="{% url 'doctor_detail' appointment.doctor.pk %}" class="btn btn-outline-primary" id="btn-view-doctor">
+          <i class="bi bi-person-badge me-2"></i>View Doctor Profile
+        </a>
+      </div>
+    </div>
+
+    <!-- Booking metadata -->
+    <div class="card mt-4">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-secondary"></i>Booking Info</div>
+      <div class="card-body" style="font-size:13px; color:var(--text-muted);">
+        <div>Booked on: {{ appointment.created_at|date:"d M Y, H:i" }}</div>
+        <div class="mt-1">Last updated: {{ appointment.updated_at|date:"d M Y, H:i" }}</div>
+        <div class="mt-1">Fee: <span style="color:var(--success); font-weight:600;">₹{{ appointment.doctor.consultation_fee }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,559 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Dr. {{ doctor.user.full_name }}{% endblock %}
+{% block page_title %}Doctor Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+  
+  .back-btn-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2563eb;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px dashed #2563eb;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    transition: all 0.2s ease;
+  }
+  .back-btn-link:hover {
+    background: rgba(37, 99, 235, 0.05);
+  }
+
+  /* Doctor Detail Card */
+  .doctor-profile-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+  }
+  .doctor-profile-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f1f5f9;
+  }
+  .doctor-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  /* Bio Block */
+  .bio-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+    margin-top: 24px;
+  }
+  .bio-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 16px;
+  }
+  .bio-text {
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  
+  /* Calendar Styles */
+  .booking-widget-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+    position: sticky;
+    top: 84px;
+  }
+  .booking-widget-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 20px;
+  }
+  
+  .calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  .calendar-table th {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 8px 0;
+  }
+  .calendar-table td {
+    padding: 6px 0;
+    text-align: center;
+  }
+  .calendar-day-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .calendar-day-btn.available {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #dcfce7;
+  }
+  .calendar-day-btn.selected {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+  .calendar-day-btn.muted {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+  
+  /* Slot Selection Grid */
+  .slot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .slot-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .slot-btn.selected {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+  }
+  .slot-btn.disabled {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border-color: #f1f5f9;
+    cursor: not-allowed;
+  }
+  
+  /* Summary Cost Area */
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #475569;
+  }
+  .cost-total {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  
+  .btn-confirm-appt {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-confirm-appt:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'doctor_list' %}" class="back-btn-link">
+  <i class="bi bi-arrow-left"></i> Back to Specialist Search
+</a>
+
+<div class="row g-4">
+  <!-- Left Side: Profile & Bio -->
+  <div class="col-lg-8">
+    <div class="doctor-profile-card">
+      <div class="d-flex flex-wrap gap-4 align-items-start">
+        <div class="doctor-profile-avatar">
+          <!-- Load mock profile picture if matching name -->
+          {% if doctor.user.username == 'dr_sarah_mitchell' %}
+            <img src="{% static 'images/dr_sarah_jenkins.png' %}">
+          {% elif doctor.user.username == 'dr_james_okafor' %}
+            <img src="{% static 'images/dr_julian_thorne.png' %}">
+          {% elif doctor.user.username == 'dr_priya_sharma' %}
+            <img src="{% static 'images/dr_elena_rodriguez.png' %}">
+          {% elif doctor.user.username == 'dr_ahmed_hassan' %}
+            <img src="{% static 'images/dr_marcus_chen.png' %}">
+          {% else %}
+            <img src="{% static 'images/dr_julian_thorne.png' %}">
+          {% endif %}
+        </div>
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-primary" style="font-weight:700;">{{ doctor.specialization }}</span>
+            <span class="badge" style="background:#dcfce7; color:#15803d; font-weight:700;">✓ Board Certified</span>
+          </div>
+          <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin-bottom:4px;">Dr. {{ doctor.user.full_name }}, MD</h2>
+          <p style="font-size:14px; color:#64748b; margin-bottom:12px;">Senior Specialist • {{ doctor.experience_years }} Years Exp.</p>
+          
+          <div class="d-flex align-items-center gap-4 border-top pt-3" style="border-color:#f1f5f9 !important;">
+            <div>
+              <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Rating</div>
+              <div style="font-size:14px; font-weight:700; color:#0f172a; margin-top:2px;">
+                <i class="bi bi-star-fill text-warning me-1"></i>{{ doctor.rating }} <span style="font-size:11px; color:#94a3b8; font-weight:500;">(120 reviews)</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Consultation</div>
+              <div style="font-size:14px; font-weight:700; color:#0f172a; margin-top:2px;">${{ doctor.consultation_fee|floatformat:"0" }} - ${{ doctor.consultation_fee|add:70|floatformat:"0" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Biography & Specialties -->
+    <div class="bio-card">
+      <h3 class="bio-section-title">Professional Biography</h3>
+      <p class="bio-text">
+        {{ doctor.bio }}
+      </p>
+
+      <div class="row g-4 mt-2">
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-mortarboard text-primary" style="font-size:18px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#0f172a;">Specialization</span>
+          </div>
+          <ul style="font-size:13px; color:#475569; padding-left:18px; margin:0; line-height:1.8;">
+            <li>Coronary Artery Disease</li>
+            <li>Hypertension Management</li>
+            <li>Cardiac Electrophysiology</li>
+            <li>Non-invasive Imaging</li>
+          </ul>
+        </div>
+        <div class="col-sm-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-award text-primary" style="font-size:18px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#0f172a;">Education & Awards</span>
+          </div>
+          <ul style="font-size:13px; color:#475569; padding-left:18px; margin:0; line-height:1.8;">
+            <li>Johns Hopkins School of Medicine</li>
+            <li>Harvard Medical School (Fellowship)</li>
+            <li>Excellence in Clinical Care Award</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Reviews -->
+    <div class="bio-card mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="bio-section-title mb-0">Patient Reviews</h3>
+        <a href="#" style="font-size: 13px; font-weight: 700; color: #2563eb; text-decoration: none;">View All</a>
+      </div>
+
+      <div class="d-flex flex-column gap-4">
+        {% for review in reviews %}
+          <div class="d-flex gap-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: #f1f5f9 !important;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;">
+              {{ review.patient.first_name|slice:":1"|upper }}{{ review.patient.last_name|slice:":1"|upper }}
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <h5 style="font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 2px;">{{ review.patient.full_name }}</h5>
+                  <div style="color: #f59e0b; font-size: 12px;">
+                    {% if review.rating >= 1 %}★{% endif %}{% if review.rating >= 2 %}★{% endif %}{% if review.rating >= 3 %}★{% endif %}{% if review.rating >= 4 %}★{% endif %}{% if review.rating >= 5 %}★{% endif %}
+                  </div>
+                </div>
+                <span style="font-size: 11px; color: #94a3b8; font-weight: 500;">{{ review.created_at|date:"M d, Y" }}</span>
+              </div>
+              <p style="font-size: 13px; color: #475569; line-height: 1.6; margin: 8px 0 0;">
+                {{ review.comment }}
+              </p>
+            </div>
+          </div>
+        {% empty %}
+          <p style="font-size: 13px; color: #64748b; margin: 0; text-align: center;">No reviews for this doctor yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Booking Panel -->
+  <div class="col-lg-4">
+    <div class="booking-widget-card">
+      <h3 class="booking-widget-title">Book Appointment</h3>
+      
+      <!-- Month Header -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span style="font-size:13px; font-weight:700; color:#0f172a;" id="calendar-month-label">October 2023</span>
+        <div class="d-flex gap-1">
+          <button type="button" id="calendar-prev-btn" class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="bi bi-chevron-left"></i></button>
+          <button type="button" id="calendar-next-btn" class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Calendar grid -->
+      <table class="calendar-table">
+        <thead>
+          <tr>
+            <th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th>
+          </tr>
+        </thead>
+        <tbody id="calendar-body">
+          <!-- Dynamic JS cells -->
+        </tbody>
+      </table>
+
+      <!-- Legend -->
+      <div class="d-flex gap-3 mb-4" style="font-size: 11px;">
+        <span class="d-flex align-items-center gap-1"><span style="width: 8px; height: 8px; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 50%; display: inline-block;"></span> Available</span>
+        <span class="d-flex align-items-center gap-1"><span style="width: 8px; height: 8px; background: #2563eb; border-radius: 50%; display: inline-block;"></span> Selected</span>
+      </div>
+
+      <!-- Slots Header -->
+      <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px; text-transform:uppercase;">Available Time Slots</div>
+      
+      <div class="slot-grid">
+        <button type="button" class="slot-btn">09:30 AM</button>
+        <button type="button" class="slot-btn selected">10:15 AM</button>
+        <button type="button" class="slot-btn">11:00 AM</button>
+        <button type="button" class="slot-btn disabled" disabled style="text-decoration: line-through;">11:45 AM</button>
+        <button type="button" class="slot-btn">02:30 PM</button>
+        <button type="button" class="slot-btn">03:15 PM</button>
+      </div>
+
+      <!-- Costs Calculation -->
+      <div class="mb-4">
+        <div class="cost-row">
+          <span>Appointment Fee</span>
+          <span style="font-weight:700; color:#0f172a;">${{ doctor.consultation_fee|floatformat:"2" }}</span>
+        </div>
+        <div class="cost-row">
+          <span>Service Tax (5%)</span>
+          <span style="font-weight:700; color:#0f172a;" id="service-tax">$0.00</span>
+        </div>
+        <div class="cost-row cost-total">
+          <span>Total</span>
+          <span style="color:#2563eb; font-weight: 800;" id="total-cost">$0.00</span>
+        </div>
+      </div>
+
+      <!-- Action Form -->
+      <form method="post" id="booking-submit-form">
+        {% csrf_token %}
+        <input type="hidden" name="date" id="selected-date" value="">
+        <input type="hidden" name="time_slot" id="selected-slot" value="10:15">
+        <input type="hidden" name="reason" value="Cardiology consultation.">
+        
+        <button type="submit" class="btn-confirm-appt" id="btn-submit-booking">
+          Confirm Appointment <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+      
+      <div class="text-center mt-3" style="font-size:11px; color:#94a3b8;">
+        <i class="bi bi-shield-lock me-1"></i> Secure 256-bit SSL encrypted payment
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Dynamic cost calculator
+    const baseFee = parseFloat("{{ doctor.consultation_fee }}");
+    const tax = baseFee * 0.05;
+    const total = baseFee + tax;
+    
+    const taxEl = document.getElementById("service-tax");
+    const totalEl = document.getElementById("total-cost");
+    if (taxEl && totalEl) {
+      taxEl.innerText = "$" + tax.toFixed(2);
+      totalEl.innerText = "$" + total.toFixed(2);
+    }
+
+    // Dynamic slot toggles
+    const slots = document.querySelectorAll(".slot-btn:not(.disabled)");
+    const hiddenSlot = document.getElementById("selected-slot");
+    slots.forEach(slot => {
+      slot.addEventListener("click", function() {
+        slots.forEach(s => s.classList.remove("selected"));
+        this.classList.add("selected");
+        if (hiddenSlot) {
+          hiddenSlot.value = this.innerText.replace(" AM", "").replace(" PM", "").trim();
+        }
+      });
+    });
+
+    // Dynamic calendar generation based on doctor's available weekdays
+    const availableWeekdays = [
+      {% for sched in doctor.schedules.all %}
+        {{ sched.day_of_week }},
+      {% empty %}
+        0, 1, 2, 3, 4, 5, 6 // default all if no schedules
+      {% endfor %}
+    ];
+
+    const today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const monthLabel = document.getElementById("calendar-month-label");
+    const calendarBody = document.getElementById("calendar-body");
+    const selectedDateInput = document.getElementById("selected-date");
+
+    function renderCalendar(year, month) {
+      if (!calendarBody || !monthLabel) return;
+      calendarBody.innerHTML = "";
+      monthLabel.innerText = monthNames[month] + " " + year;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      let date = 1;
+      for (let i = 0; i < 6; i++) {
+        const row = document.createElement("tr");
+        let emptyCells = 0;
+
+        for (let j = 0; j < 7; j++) {
+          const cell = document.createElement("td");
+          if (i === 0 && j < firstDay) {
+            cell.innerHTML = '<button type="button" class="calendar-day-btn muted" disabled></button>';
+          } else if (date > totalDays) {
+            cell.innerHTML = '<button type="button" class="calendar-day-btn muted" disabled></button>';
+            emptyCells++;
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "calendar-day-btn";
+            btn.innerText = date;
+
+            // map js getDay() [0=Sunday, 1=Monday...] to Django day index [0=Monday... 6=Sunday]
+            const jsDay = new Date(year, month, date).getDay();
+            const djangoDay = (jsDay === 0) ? 6 : (jsDay - 1);
+
+            const cellDate = new Date(year, month, date);
+            const dateString = year + "-" + String(month + 1).padStart(2, '0') + "-" + String(date).padStart(2, '0');
+
+            const compareToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+            if (cellDate < compareToday) {
+              btn.classList.add("muted");
+              btn.disabled = true;
+            } else if (availableWeekdays.includes(djangoDay)) {
+              btn.classList.add("available");
+              btn.setAttribute("data-date", dateString);
+
+              if (selectedDateInput && selectedDateInput.value === dateString) {
+                btn.classList.add("selected");
+              } else if (selectedDateInput && !selectedDateInput.value) {
+                btn.classList.add("selected");
+                selectedDateInput.value = dateString;
+              }
+
+              btn.addEventListener("click", function() {
+                document.querySelectorAll(".calendar-day-btn").forEach(b => b.classList.remove("selected"));
+                this.classList.add("selected");
+                if (selectedDateInput) {
+                  selectedDateInput.value = this.getAttribute("data-date");
+                }
+              });
+            } else {
+              btn.classList.add("muted");
+              btn.disabled = true;
+            }
+            cell.appendChild(btn);
+            date++;
+          }
+          row.appendChild(cell);
+        }
+        calendarBody.appendChild(row);
+        if (date > totalDays) break;
+      }
+    }
+
+    renderCalendar(currentYear, currentMonth);
+
+    const prevBtn = document.getElementById("calendar-prev-btn");
+    const nextBtn = document.getElementById("calendar-next-btn");
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        currentMonth--;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear--;
+        }
+        renderCalendar(currentYear, currentMonth);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        currentMonth++;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear++;
+        }
+        renderCalendar(currentYear, currentMonth);
+      });
+    }
+  });
+</script>
+{% endblock %}

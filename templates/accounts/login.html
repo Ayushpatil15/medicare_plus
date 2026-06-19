@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign In{% endblock %}
+{% block meta_description %}Sign in to MediCare+ to manage your healthcare appointments.{% endblock %}
+
+{% block unauth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🔐</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to your MediCare+ account</p>
+    </div>
+    <form method="post" id="login-form">
+      {% csrf_token %}
+      {% crispy form %}
+    </form>
+    <p class="text-center mt-4" style="font-size: 13px; color: var(--text-muted);">
+      New patient?
+      <a href="{% url 'register' %}" id="link-to-register">Create a free account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,241 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Staff Directory{% endblock %}
+{% block page_title %}Staff Directory{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Top bar actions -->
+  <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+    <div>
+      <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin-bottom:4px;">Staff Directory</h2>
+      <p style="color:#64748b; font-size:14px; margin:0;">Manage medical professionals, schedules, and clinical staff roles.</p>
+    </div>
+    <button class="btn btn-primary px-3 py-2" style="background:#2563eb; border-radius:8px; font-size:13px; font-weight:600;">
+      <i class="bi bi-plus-lg me-2"></i>Add New Staff
+    </button>
+  </div>
+
+  <!-- KPI summary cards -->
+  <div class="col-12">
+    <div class="row g-3">
+      <!-- Total Staff -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Total Staff</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ total_staff|default:"342" }}</div>
+              <div class="mt-2"><span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">+4 this month</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#eff6ff; color:#2563eb; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On Duty -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">On Duty</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ on_duty|default:"128" }}</div>
+              <div class="mt-2"><span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">Active Now</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#ecfdf5; color:#059669; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On Leave -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">On Leave</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">14</div>
+              <div class="mt-2"><span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">8 Pending</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#f5f3ff; color:#6366f1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-calendar-minus-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Open Shifts -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Open Shifts</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">07</div>
+              <div class="mt-2"><span class="badge" style="background:#fee2e2; color:#ef4444; font-weight:700;">Urgent</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#fff1f2; color:#f43f5e; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Table -->
+  <div class="col-12">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Staff Directory</h4>
+        <div class="d-flex gap-2">
+          <input type="text" placeholder="Search staff..." class="form-control border-1" style="background:#f8fafc; border-color:#e2e8f0; border-radius:8px; font-size:13px; width:220px; padding:8px 12px;">
+          <button class="btn btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:8px; color:#475569;"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover" style="border-color:#e2e8f0;">
+          <thead>
+            <tr>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Staff Member</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Department</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Contact Info</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Status</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase;">Role</th>
+              <th style="color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase; text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if doctors %}
+              {% for doc in doctors %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:1px solid #fff; overflow:hidden; flex-shrink:0;">
+                      <!-- Load mock doctor pictures -->
+                      {% if doc.user.username == 'dr_sarah_mitchell' %}
+                        <img src="{% static 'images/dr_sarah_jenkins.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif doc.user.username == 'dr_james_okafor' %}
+                        <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif doc.user.username == 'dr_priya_sharma' %}
+                        <img src="{% static 'images/dr_elena_rodriguez.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% elif doc.user.username == 'dr_ahmed_hassan' %}
+                        <img src="{% static 'images/dr_marcus_chen.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% else %}
+                        <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                      {% endif %}
+                    </div>
+                    <div>
+                      <div style="font-size:14px; font-weight:700; color:#0f172a;">Dr. {{ doc.user.full_name }}</div>
+                      <div style="font-size:11px; color:#94a3b8;">ID: MED-{{ doc.pk|add:90200 }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">{{ doc.specialization }}</span>
+                </td>
+                <td>
+                  <div style="font-size:13px; color:#334155;">{{ doc.user.email }}</div>
+                  <div style="font-size:11px; color:#64748b;">+1 (555) {{ doc.pk|add:100 }}-{{ doc.pk|add:3450 }}</div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">● Active</span>
+                </td>
+                <td style="font-size:13px; color:#475569; font-weight:500;">
+                  Senior Specialist
+                </td>
+                <td style="text-align:right;">
+                  <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; padding:6px 10px;"><i class="bi bi-calendar-event"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; padding:6px 10px;"><i class="bi bi-pencil"></i></button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <!-- Mock row matching mockup 10 -->
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:1px solid #fff; overflow:hidden;">
+                      <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div>
+                      <div style="font-size:14px; font-weight:700; color:#0f172a;">Dr. James Wilson</div>
+                      <div style="font-size:11px; color:#94a3b8;">ID: MED-90210</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-weight:700;">Cardiology</span>
+                </td>
+                <td>
+                  <div style="font-size:13px; color:#334155;">j.wilson@medicare.com</div>
+                  <div style="font-size:11px; color:#64748b;">+1 (555) 012-3456</div>
+                </td>
+                <td>
+                  <span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">● Active</span>
+                </td>
+                <td style="font-size:13px; color:#475569; font-weight:500;">Senior Surgeon</td>
+                <td style="text-align:right;">
+                  <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; padding:6px 10px;"><i class="bi bi-calendar-event"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:6px; padding:6px 10px;"><i class="bi bi-pencil"></i></button>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <nav class="d-flex justify-content-between align-items-center mt-4">
+        <span style="font-size:12px; color:#64748b;">Showing 1 to 10 of 342 entries</span>
+        <ul class="pagination mb-0">
+          <li class="page-item"><a class="page-link" href="#">&laquo;</a></li>
+          <li class="page-item active"><a class="page-link" href="#">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#">3</a></li>
+          <li class="page-item"><a class="page-link" href="#">&raquo;</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Bottom cards -->
+  <div class="col-md-6">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:48px; height:48px; background:#eff6ff; color:#2563eb; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+          <i class="bi bi-calendar-range"></i>
+        </div>
+        <div>
+          <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px;">Manage Rotations</h5>
+          <p style="font-size:12px; color:#64748b; margin:0 0 12px;">Update weekly shift patterns for Cardiology unit.</p>
+          <a href="#" style="font-size:12px; font-weight:700; color:#2563eb; text-decoration:none;">Open Scheduler <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div class="d-flex align-items-center gap-3">
+        <div style="width:48px; height:48px; background:#ecfdf5; color:#059669; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <h5 style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px;">Access Control</h5>
+          <p style="font-size:12px; color:#64748b; margin:0 0 12px;">Review digital credentials and room permissions.</p>
+          <a href="#" style="font-size:12px; font-weight:700; color:#2563eb; text-decoration:none;">Update Access <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

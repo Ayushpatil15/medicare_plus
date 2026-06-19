@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block meta_description %}MediCare+ — Your trusted hospital appointment booking system.{% endblock %}">
+  <title>{% block title %}MediCare+{% endblock %} | MediCare+</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- MediCare+ custom -->
+  <link href="{% static 'css/medicare.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ═══════════════════════════════════════════════════
+     AUTHENTICATED SHELL — Sidebar + Topbar + Content
+     ═══════════════════════════════════════════════════ -->
+
+<div class="app-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏥</div>
+      <div>
+        <span class="brand-name">MediCare+</span>
+        <span class="brand-tagline">Healthcare Management</span>
+      </div>
+    </div>
+
+    <!-- Logged-in user identity -->
+    <div class="sidebar-user">
+      <div class="avatar">
+        {% if user.profile.profile_pic %}
+          <img src="{{ user.profile.profile_pic.url }}" alt="{{ user.full_name }}">
+        {% else %}
+          {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+        {% endif %}
+      </div>
+      <div class="user-info">
+        <div class="user-name">{{ user.full_name|default:user.username }}</div>
+        <div class="user-role">
+          {% if user.is_patient %}🩺 Patient
+          {% elif user.is_doctor %}👨‍⚕️ Doctor
+          {% else %}⚙️ Administrator
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Role-specific navigation ── -->
+    <nav class="sidebar-nav">
+      {% block sidebar %}
+
+        {# ──────────────── PATIENT SIDEBAR ──────────────── #}
+        {% if user.is_patient %}
+          <span class="nav-section-label">Overview</span>
+          <a href="{% url 'patient_dashboard' %}" class="nav-link" id="nav-patient-dash">
+            <span class="nav-icon"><i class="bi bi-grid-1x2"></i></span> Dashboard
+          </a>
+
+          <span class="nav-section-label">Health</span>
+          <a href="{% url 'appointment_list' %}" class="nav-link" id="nav-appointments">
+            <span class="nav-icon"><i class="bi bi-calendar-check"></i></span> My Appointments
+          </a>
+          <a href="{% url 'prescription_list' %}" class="nav-link" id="nav-prescriptions">
+            <span class="nav-icon"><i class="bi bi-file-medical"></i></span> Prescriptions
+          </a>
+          <a href="{% url 'doctor_list' %}" class="nav-link" id="nav-doctors">
+            <span class="nav-icon"><i class="bi bi-person-badge"></i></span> Find Doctors
+          </a>
+
+          <span class="nav-section-label">Account</span>
+          <a href="{% url 'profile' %}" class="nav-link" id="nav-profile">
+            <span class="nav-icon"><i class="bi bi-person-circle"></i></span> My Profile
+          </a>
+
+        {# ──────────────── DOCTOR SIDEBAR ──────────────── #}
+        {% elif user.is_doctor %}
+          <span class="nav-section-label">Overview</span>
+          <a href="{% url 'doctor_dashboard' %}" class="nav-link" id="nav-doctor-dash">
+            <span class="nav-icon"><i class="bi bi-grid-1x2"></i></span> Dashboard
+          </a>
+
+          <span class="nav-section-label">Practice</span>
+          <a href="{% url 'appointment_list' %}" class="nav-link" id="nav-my-appts">
+            <span class="nav-icon"><i class="bi bi-calendar-week"></i></span> Appointments
+          </a>
+          <a href="{% url 'prescription_list' %}" class="nav-link" id="nav-my-rx">
+            <span class="nav-icon"><i class="bi bi-file-earmark-medical"></i></span> Prescriptions
+          </a>
+
+          <span class="nav-section-label">Profile</span>
+          <a href="{% url 'profile' %}" class="nav-link" id="nav-doc-profile">
+            <span class="nav-icon"><i class="bi bi-person-vcard"></i></span> My Profile
+          </a>
+
+        {# ──────────────── ADMIN SIDEBAR ──────────────── #}
+        {% else %}
+          <span class="nav-section-label">Overview</span>
+          <a href="{% url 'admin_dashboard' %}" class="nav-link" id="nav-admin-dash">
+            <span class="nav-icon"><i class="bi bi-speedometer2"></i></span> Dashboard
+          </a>
+
+          <span class="nav-section-label">Management</span>
+          <a href="/admin/accounts/customuser/" class="nav-link" id="nav-users">
+            <span class="nav-icon"><i class="bi bi-people"></i></span> Users
+          </a>
+          <a href="/admin/doctors/doctor/" class="nav-link" id="nav-admin-docs">
+            <span class="nav-icon"><i class="bi bi-person-badge"></i></span> Doctors
+          </a>
+          <a href="{% url 'appointment_list' %}" class="nav-link" id="nav-admin-appts">
+            <span class="nav-icon"><i class="bi bi-calendar3"></i></span> Appointments
+          </a>
+          <a href="{% url 'prescription_list' %}" class="nav-link" id="nav-admin-rx">
+            <span class="nav-icon"><i class="bi bi-capsule"></i></span> Prescriptions
+          </a>
+          <a href="{% url 'doctor_list' %}" class="nav-link" id="nav-admin-browse">
+            <span class="nav-icon"><i class="bi bi-hospital"></i></span> Browse Doctors
+          </a>
+
+          <span class="nav-section-label">System</span>
+          <a href="/admin/" class="nav-link" id="nav-django-admin">
+            <span class="nav-icon"><i class="bi bi-gear"></i></span> Django Admin
+          </a>
+        {% endif %}
+
+      {% endblock sidebar %}
+    </nav>
+
+    <!-- Logout button in sidebar footer -->
+    <div class="sidebar-footer">
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary w-100" id="btn-logout">
+          <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-md-none" id="sidebar-toggle">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <span class="topbar-title">{% block page_title %}MediCare+{% endblock %}</span>
+    </div>
+    <div class="topbar-actions">
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </header>
+
+  <!-- ── Main content ── -->
+  <main class="main-content fade-in">
+
+    <!-- Flash messages -->
+    {% if messages %}
+      <div class="mb-4">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible d-flex align-items-center gap-2 mb-2"
+               data-auto-dismiss role="alert">
+            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+  </main>
+</div><!-- /.app-wrapper -->
+
+{% else %}
+<!-- ═══════════════════════════════════════════════════
+     UNAUTHENTICATED SHELL — minimal navbar only
+     ═══════════════════════════════════════════════════ -->
+
+<nav class="navbar navbar-expand-lg" style="background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 0;">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}" id="navbar-brand" style="text-decoration:none;">
+      <span style="font-size:22px;">🏥</span>
+      <span style="font-weight:800; color: #1e3a8a;">MediCare<span style="color:#2563eb;">+</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'doctor_list' %}">Find Doctors</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">About Us</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{% url 'login' %}" class="btn btn-link text-decoration-none" id="btn-login-nav" style="color: #475569; font-weight: 600; font-size: 14px; padding: 8px 16px; border: 1px dotted transparent;">Log In</a>
+        <a href="{% url 'register' %}" class="btn btn-primary" id="btn-register-nav" style="background: #2563eb; border-radius: 8px; font-weight: 600; font-size: 14px; padding: 8px 20px;">Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible" data-auto-dismiss role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main class="unauth-content">
+  {% block unauth_content %}{% endblock %}
+</main>
+
+{% endif %}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+<!-- MediCare+ JS (after extra_js so doctor_pk is set) -->
+<script src="{% static 'js/medicare.js' %}"></script>
+</body>
+</html>

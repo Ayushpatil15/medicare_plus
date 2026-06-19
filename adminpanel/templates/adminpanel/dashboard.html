@@ -1,0 +1,202 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Administrative Overview{% endblock %}
+{% block page_title %}Administrative Overview{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Top bar actions -->
+  <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+    <div>
+      <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin-bottom:4px;">Administrative Overview</h2>
+      <p style="color:#64748b; font-size:14px; margin:0;">System performance and facility health for {% now "F d, Y" %}.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary px-3 py-2" style="border:1.5px solid #e2e8f0; border-radius:8px; font-size:13px; font-weight:600; color:#475569;"><i class="bi bi-download me-2"></i>Export Report</button>
+      <button class="btn btn-primary px-3 py-2" style="background:#2563eb; border-radius:8px; font-size:13px; font-weight:600;"><i class="bi bi-plus-lg me-2"></i>New Admission</button>
+    </div>
+  </div>
+
+  <!-- KPI summary cards -->
+  <div class="col-12">
+    <div class="row g-3">
+      <!-- Patients -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Total Patients</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ total_patients|default:"12,482" }}</div>
+              <div class="mt-2"><span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">↗ +12%</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#eff6ff; color:#2563eb; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Today's Appointments</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ today_appointments|default:"148" }}</div>
+              <div class="mt-2"><span class="badge" style="background:#ecfdf5; color:#059669; font-weight:700;">✓ Normal</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#ecfdf5; color:#059669; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-calendar-check-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctors -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Active Doctors</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">{{ total_doctors|default:"92" }}</div>
+              <div style="font-size:11px; color:#64748b; margin-top:8px;">84 Active</div>
+            </div>
+            <div style="width:40px; height:40px; background:#f5f3ff; color:#6366f1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-telephone-inbound-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capacity -->
+      <div class="col-xl-3 col-sm-6">
+        <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:16px;">
+          <div class="card-body p-2 d-flex justify-content-between align-items-start">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px;">Facility Capacity</div>
+              <div style="font-size:32px; font-weight:800; color:#0f172a; line-height:1;">89%</div>
+              <div class="mt-2"><span class="badge" style="background:#fee2e2; color:#ef4444; font-weight:700;">High Demand</span></div>
+            </div>
+            <div style="width:40px; height:40px; background:#fff1f2; color:#f43f5e; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">
+              <i class="bi bi-hospital"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts & Actions -->
+  <div class="col-lg-8">
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; height:100%;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Appointment Volume</h4>
+          <span style="font-size:12px; color:#64748b;">Weekly trend monitoring</span>
+        </div>
+        <select class="form-select border-1" style="width:120px; font-size:12px; border-color:#e2e8f0; background:#f8fafc; border-radius:8px;">
+          <option>Last 7 Days</option>
+          <option>Last 30 Days</option>
+        </select>
+      </div>
+
+      <!-- Canvas for Chart.js -->
+      <div class="chart-container" style="height:320px; position:relative;">
+        <canvas id="appointmentsVolumeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <!-- Quick Actions -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin-bottom:20px;">Quick Actions</h4>
+
+      <div class="d-flex flex-column gap-2">
+        <a href="{% url 'admin_staff' %}" class="d-flex align-items-center justify-content-between p-3" style="text-decoration:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; transition:background 0.2s ease;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-people-fill text-primary" style="font-size:18px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#0f172a;">Manage Staff</span>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+
+        <a href="#" class="d-flex align-items-center justify-content-between p-3" style="text-decoration:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; transition:background 0.2s ease;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-bar-chart-fill text-primary" style="font-size:18px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#0f172a;">System Reports</span>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+
+        <a href="#" class="d-flex align-items-center justify-content-between p-3" style="text-decoration:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; transition:background 0.2s ease;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='#f8fafc'">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-sliders text-primary" style="font-size:18px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#0f172a;">Facility Settings</span>
+          </div>
+          <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Urgent Task Queue -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; border:1px solid #e2e8f0 !important; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px;">
+      <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em;">Urgent Task Queue</div>
+      <div style="font-size:18px; font-weight:800; color:#0f172a; margin-top:4px;">4 Items Pending</div>
+      
+      <div class="progress my-3" style="height:6px; background:#f1f5f9; border-radius:10px;">
+        <div class="progress-bar bg-danger" style="width:40%; border-radius:10px;"></div>
+      </div>
+
+      <button class="btn btn-outline-danger w-100" style="border:1.5px solid #fee2e2; background:#fff5f5; color:#ef4444; border-radius:8px; font-size:13px; font-weight:600; padding:10px;">
+        View Alerts
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('appointmentsVolumeChart').getContext('2d');
+    
+    // Dynamic values from Django context or default mock weekly indicators
+    const labels = {{ chart_days|safe|default:'["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]' }};
+    const data = {{ chart_counts|safe|default:'[120, 150, 140, 210, 180, 90, 60]' }};
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Appointments',
+          data: data,
+          backgroundColor: '#2563eb',
+          borderRadius: 6,
+          barThickness: 16
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            grid: { color: '#f1f5f9' },
+            ticks: { color: '#64748b', font: { family: 'Inter' } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { family: 'Inter' } }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

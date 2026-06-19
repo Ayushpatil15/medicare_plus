@@ -1,0 +1,234 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Schedule Management{% endblock %}
+{% block page_title %}Doctor's Schedule{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left Side: Appointments List -->
+  <div class="col-xl-8 col-lg-7 d-flex flex-column gap-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin-bottom:4px;">Doctor's Schedule</h2>
+        <p style="color:#64748b; font-size:14px; margin:0;">{% now "l, F jS, Y" %}</p>
+      </div>
+      <!-- Availability Toggler -->
+      <div class="d-flex align-items-center gap-3 p-2 bg-white rounded-3 border" style="border-color:#e2e8f0 !important; box-shadow:0 2px 8px rgba(0,0,0,0.01);">
+        <div>
+          <div style="font-size:9px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em;">Current Status</div>
+          <div style="font-size:12px; font-weight:600; color:#059669;" id="status-text">● Active for Consultations</div>
+        </div>
+        <div class="form-check form-switch m-0" style="padding-left: 2.5em;">
+          <input class="form-check-input" type="checkbox" role="switch" id="availability-toggle" checked style="width: 2.5em; height: 1.25em; cursor: pointer;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Agenda -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Daily Appointments</h4>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:8px; width:32px; height:32px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="bi bi-chevron-left"></i></button>
+          <button class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:8px; width:32px; height:32px; padding:0; display:flex; align-items:center; justify-content:center;"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column gap-3">
+        {% if todays_appointments %}
+          {% for appt in todays_appointments %}
+          <div class="d-flex flex-wrap align-items-center justify-content-between p-3 border-0" style="background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <!-- Time -->
+              <div style="font-size:15px; font-weight:700; color:#2563eb; width:80px;">
+                {{ appt.time_slot|time:"H:i" }} <span style="font-size:10px; color:#64748b; font-weight:500;">AM</span>
+              </div>
+              
+              <!-- Info -->
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <span style="font-size:14px; font-weight:700; color:#0f172a;">{{ appt.patient.full_name }}</span>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-size:10px; font-weight:700;">{{ appt.status|upper }}</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                  <i class="bi bi-clipboard2-pulse me-1"></i>{{ appt.reason|default:"Consultation" }} 
+                  <span style="color:#94a3b8; margin:0 6px;">•</span> Room {{ forloop.counter|add:200 }} 
+                  <span style="color:#94a3b8; margin:0 6px;">•</span> 30 Mins
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex align-items-center gap-3 mt-3 mt-sm-0">
+              {% if appt.status == 'pending' %}
+                <form method="post" action="{% url 'confirm_appointment' appt.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm text-white" style="background:#047857; border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600;">Check-in</button>
+                </form>
+              {% elif appt.status == 'confirmed' %}
+                <form method="post" action="{% url 'complete_appointment' appt.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm text-white" style="background:#2563eb; border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600;">Add Notes</button>
+                </form>
+              {% else %}
+                <a href="{% url 'appointment_detail' appt.pk %}" class="btn btn-sm btn-outline-secondary" style="border:1.5px solid #e2e8f0; border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600; color:#475569;">Completed</a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <!-- Mock items matching mockup structure when DB is unpopulated for doctor -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between p-3 border-0" style="background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <div style="font-size:15px; font-weight:700; color:#2563eb; width:80px;">09:00 <span style="font-size:10px; color:#64748b; font-weight:500;">AM</span></div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <span style="font-size:14px; font-weight:700; color:#0f172a;">Arthur Morgan</span>
+                  <span class="badge" style="background:#eff6ff; color:#2563eb; font-size:10px; font-weight:700;">NEW PATIENT</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                  <i class="bi bi-clipboard2-pulse me-1"></i>Annual Cardiovascular Screening <span style="color:#94a3b8; margin:0 6px;">•</span> Room 302 <span style="color:#94a3b8; margin:0 6px;">•</span> 45 Mins
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm text-white" style="background:#047857; border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600;">Check-in</button>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between p-3 border-0" style="background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <div style="font-size:15px; font-weight:700; color:#2563eb; width:80px;">10:15 <span style="font-size:10px; color:#64748b; font-weight:500;">AM</span></div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <span style="font-size:14px; font-weight:700; color:#0f172a;">Elena Fisher</span>
+                  <span class="badge" style="background:#ecfdf5; color:#059669; font-size:10px; font-weight:700;">IN PROGRESS</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                  <i class="bi bi-clipboard2-pulse me-1"></i>Post-Op Follow-up (Heart Valve) <span style="color:#94a3b8; margin:0 6px;">•</span> Consultation Room A
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm text-white" style="background:#2563eb; border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600;">Add Notes</button>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between p-3 border-0" style="background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0 !important;">
+            <div class="d-flex align-items-center gap-3">
+              <div style="font-size:15px; font-weight:700; color:#2563eb; width:80px;">11:30 <span style="font-size:10px; color:#64748b; font-weight:500;">AM</span></div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <span style="font-size:14px; font-weight:700; color:#0f172a;">Joel Miller</span>
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">
+                  <i class="bi bi-clipboard2-pulse me-1"></i>Medication Adjustment <span style="color:#94a3b8; margin:0 6px;">•</span> Room 305 <span style="color:#94a3b8; margin:0 6px;">•</span> 15 Mins
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" disabled style="border-radius:8px; padding:8px 20px; font-size:12px; font-weight:600;">Check-in</button>
+          </div>
+        {% endif %}
+      </div>
+      
+      <div class="text-center mt-4">
+        <a href="#" style="font-size:13px; font-weight:600; color:#2563eb; text-decoration:none;">View Full Week Schedule <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side Column -->
+  <div class="col-xl-4 col-lg-5 d-flex flex-column gap-4">
+    <!-- Recent Alerts Card -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin:0;">Recent Alerts</h4>
+        <span class="badge" style="background:#fee2e2; color:#ef4444; font-weight:700;">2 NEW</span>
+      </div>
+
+      <div class="d-flex flex-column gap-3">
+        <!-- Alert 1 -->
+        <div class="p-3" style="background:#fff5f5; border:1px solid #fee2e2; border-radius:12px;">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-x-circle-fill text-danger" style="font-size:16px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#991b1b;">Cancellation</span>
+          </div>
+          <div style="font-size:12px; color:#c53030; line-height:1.5;">Lara Croft cancelled for 2:00 PM</div>
+          <div style="font-size:10px; color:#f87171; margin-top:4px;">12 mins ago</div>
+        </div>
+
+        <!-- Alert 2 -->
+        <div class="p-3" style="background:#eff6ff; border:1px solid #dbeafe; border-radius:12px;">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-plus-circle-fill text-primary" style="font-size:16px;"></i>
+            <span style="font-size:13px; font-weight:700; color:#1e40af;">New Booking</span>
+          </div>
+          <div style="font-size:12px; color:#1e3a8a; line-height:1.5;">Emergency consult requested: Victor Sullivan</div>
+          <div style="font-size:10px; color:#60a5fa; margin-top:4px;">45 mins ago</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Availability Summary -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin-bottom:20px;">Availability Summary</h4>
+
+      <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span style="font-size:13px; color:#475569; font-weight:600;">Total Slots</span>
+          <span style="font-size:14px; font-weight:700; color:#0f172a;">{{ total_slots }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px; color:#475569; font-weight:600;">Booked</span>
+          <span style="font-size:14px; font-weight:700; color:#0f172a;">{{ booked_slots }}</span>
+        </div>
+        <div class="progress mb-3" style="height:6px; background:#f1f5f9; border-radius:10px;">
+          <div class="progress-bar" style="width:75%; background:#2563eb; border-radius:10px;"></div>
+        </div>
+        <p style="font-size:12px; color:#64748b; line-height:1.6; margin:0;">
+          You have {{ open_slots }} openings remaining for today. Afternoon slots are currently high-demand.
+        </p>
+      </div>
+
+      <button class="btn btn-primary w-100" style="background:#2563eb; padding:12px; border-radius:8px; font-size:13px; font-weight:600;">
+        Open Emergency Slots
+      </button>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card border-0" style="background:#ffffff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.02); border:1px solid #e2e8f0 !important; padding:24px;">
+      <h4 style="font-size:16px; font-weight:700; color:#0f172a; margin-bottom:20px;">Quick Actions</h4>
+      
+      <div class="row g-2">
+        <div class="col-6">
+          <button class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center justify-content-center gap-2 py-3" style="border:1.5px solid #e2e8f0; border-radius:12px; color:#475569; font-size:12px;">
+            <i class="bi bi-person-plus-fill text-primary" style="font-size:20px;"></i>
+            Add Patient
+          </button>
+        </div>
+        <div class="col-6">
+          <button class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center justify-content-center gap-2 py-3" style="border:1.5px solid #e2e8f0; border-radius:12px; color:#475569; font-size:12px;">
+            <i class="bi bi-printer-fill text-primary" style="font-size:20px;"></i>
+            Print Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Mock availability toggle action
+  const toggle = document.getElementById('availability-toggle');
+  const statusText = document.getElementById('status-text');
+  if (toggle && statusText) {
+    toggle.addEventListener('change', function() {
+      if (this.checked) {
+        statusText.innerHTML = '● Active for Consultations';
+        statusText.style.color = '#059669';
+      } else {
+        statusText.innerHTML = '● Away / Offline';
+        statusText.style.color = '#ef4444';
+      }
+    });
+  }
+</script>
+{% endblock %}

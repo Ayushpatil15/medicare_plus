@@ -1,0 +1,699 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block extra_head %}
+<style>
+  body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+  .navbar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .navbar-brand span {
+    color: #1e3a8a !important;
+    font-weight: 800;
+  }
+  .navbar-nav .nav-link {
+    color: #475569 !important;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0 16px !important;
+  }
+  .navbar-nav .nav-link.active {
+    color: #2563eb !important;
+    border-bottom: 2px solid #2563eb;
+  }
+  
+  /* Hero Section */
+  .landing-hero {
+    padding: 80px 0 140px;
+    background: radial-gradient(circle at 10% 20%, rgba(243, 244, 246, 0.8) 0%, rgba(255, 255, 255, 1) 90%);
+    position: relative;
+  }
+  .hero-title {
+    font-size: 48px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero-subtitle {
+    font-size: 48px;
+    font-weight: 800;
+    color: #2563eb;
+    margin-bottom: 24px;
+  }
+  .hero-desc {
+    font-size: 16px;
+    color: #475569;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+  .hero-img-container {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+  }
+  .hero-img-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .next-appt-card {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .calendar-icon-badge {
+    width: 48px;
+    height: 48px;
+    background: #e0f2fe;
+    color: #0284c7;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  /* Overlapping Search Bar */
+  .search-card-container {
+    margin-top: -80px;
+    position: relative;
+    z-index: 10;
+  }
+  .search-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+  }
+  .search-field-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .search-field {
+    flex: 1;
+    min-width: 250px;
+    position: relative;
+  }
+  .search-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .search-field input {
+    width: 100%;
+    padding: 14px 16px 14px 44px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+    transition: all 0.2s ease;
+  }
+  .search-field input:focus {
+    border-color: #3b82f6;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  }
+  .search-field i {
+    position: absolute;
+    left: 16px;
+    top: 38px;
+    color: #94a3b8;
+    font-size: 18px;
+  }
+  .btn-search-submit {
+    padding: 14px 32px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    height: 52px;
+    margin-top: 24px;
+    transition: all 0.2s ease;
+  }
+  .btn-search-submit:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+  /* Process Section */
+  .process-section {
+    padding: 100px 0;
+    background: #ffffff;
+  }
+  .section-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2563eb;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 48px;
+  }
+  .process-card {
+    text-align: center;
+    padding: 24px;
+  }
+  .process-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 24px;
+  }
+  .process-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+  .process-desc {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  /* Doctors Grid Section */
+  .doctors-section {
+    padding: 100px 0;
+    background: #f8fafc;
+  }
+  .doctor-grid-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  .doctor-grid-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+  }
+  .doctor-grid-img {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+  }
+  .doctor-grid-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .doctor-grid-rating {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .doctor-grid-info {
+    padding: 20px;
+  }
+  .doctor-grid-spec {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2563eb;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+  .doctor-grid-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .doctor-grid-exp {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 16px;
+  }
+  .doctor-grid-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 16px;
+  }
+  .btn-book-now-grid {
+    padding: 8px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+  }
+  .btn-book-now-grid:hover {
+    background: #1d4ed8;
+  }
+
+  /* Testimonials Section */
+  .testimonials-section {
+    padding: 100px 0;
+    background: #ffffff;
+  }
+  .testimonial-card-large {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid #e2e8f0;
+    position: relative;
+  }
+  .quote-symbol {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 64px;
+    color: #e2e8f0;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  /* CTA Banner */
+  .cta-banner {
+    background: #0284c7;
+    border-radius: 24px;
+    padding: 60px;
+    color: #ffffff;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(2, 132, 199, 0.2);
+    margin-bottom: 80px;
+  }
+
+  /* Footer Styling */
+  .marketing-footer {
+    background: #0f172a;
+    color: #94a3b8;
+    padding: 80px 0 40px;
+  }
+  .footer-logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .footer-logo span {
+    color: #3b82f6;
+  }
+  .footer-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 24px;
+  }
+  .footer-links-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .footer-links-list li {
+    margin-bottom: 12px;
+  }
+  .footer-links-list a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.2s ease;
+  }
+  .footer-links-list a:hover {
+    color: #3b82f6;
+  }
+  .social-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1e293b;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    transition: all 0.2s ease;
+  }
+  .social-icon-btn:hover {
+    background: #3b82f6;
+    color: #ffffff;
+  }
+</style>
+{% endblock %}
+
+{% block unauth_content %}
+<!-- Hero Section (Mockup 1) -->
+<section class="landing-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h1 class="hero-title">Your Health, Our Priority.</h1>
+        <h2 class="hero-subtitle">Find the Best Care.</h2>
+        <p class="hero-desc">
+          Connecting you with world-class healthcare professionals. Book appointments easily and manage your health records in one clinical, secure platform.
+        </p>
+        
+        <div class="d-flex gap-3 mb-5">
+          <a href="#specialist-section" class="btn btn-primary btn-lg px-4 py-3" style="background:#2563eb; border:none; border-radius:10px; font-size:15px; font-weight:600;">
+            <i class="bi bi-search me-2"></i>Find a Doctor
+          </a>
+          <a href="#how-it-works" class="btn btn-outline-secondary btn-lg px-4 py-3" style="border: 1.5px solid #cbd5e1; border-radius: 10px; font-size:15px; font-weight:600; color:#475569;">
+            How it Works
+          </a>
+        </div>
+
+        <!-- Overlapping avatar group -->
+        <div class="d-flex align-items-center gap-3">
+          <div class="d-flex" style="margin-left: 8px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:2px solid #fff; overflow:hidden; z-index:4;">
+              <img src="{% static 'images/dr_julian_thorne.png' %}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:2px solid #fff; overflow:hidden; z-index:3; margin-left:-12px;">
+              <img src="{% static 'images/dr_elena_rodriguez.png' %}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div style="width:36px; height:36px; border-radius:50%; background:#e2e8f0; border:2px solid #fff; overflow:hidden; z-index:2; margin-left:-12px;">
+              <img src="{% static 'images/dr_marcus_chen.png' %}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+          </div>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#0f172a;">500+ Specialists</div>
+            <div style="font-size:12px; color:#64748b;">Available for online consultation</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-img-container">
+          <img src="{% static 'images/clinic_lobby.png' %}" alt="Clinic Interior Hallway">
+          
+          <!-- Next Appointment Card overlay -->
+          <div class="next-appt-card">
+            <div class="calendar-icon-badge">
+              <i class="bi bi-calendar-event"></i>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em;">Next Appointment</div>
+              <div style="font-size:14px; font-weight:700; color:#0f172a; margin-top:2px;">Today at 2:30 PM with Dr. Aris</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Search Widget -->
+    <div class="search-card-container">
+      <div class="search-card">
+        <form method="get" action="{% url 'doctor_list' %}">
+          <div class="search-field-group">
+            <div class="search-field">
+              <label for="spec-search">Specialization</label>
+              <i class="bi bi-search"></i>
+              <input type="text" name="search" id="spec-search" placeholder="Cardiology, Pediatrics...">
+            </div>
+            <div class="search-field" style="border-left: 1px solid #f1f5f9; padding-left: 16px;">
+              <label for="loc-search">Location</label>
+              <i class="bi bi-geo-alt"></i>
+              <input type="text" name="location" id="loc-search" placeholder="City or Hospital Name">
+            </div>
+            <button type="submit" class="btn-search-submit">Search</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How MediCare+ Works (Mockup 2) -->
+<section class="process-section" id="how-it-works">
+  <div class="container">
+    <div class="text-center">
+      <span class="section-tag">Simple Process</span>
+      <h2 class="section-title">How MediCare+ Works</h2>
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="process-card">
+          <div class="process-icon" style="background:#eff6ff; color:#2563eb;">
+            <i class="bi bi-search"></i>
+          </div>
+          <h4 class="process-title">Find a Specialist</h4>
+          <p class="process-desc">
+            Browse through our extensive list of certified doctors across all specialties and locations.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="process-card">
+          <div class="process-icon" style="background:#ecfdf5; color:#059669;">
+            <i class="bi bi-calendar-event"></i>
+          </div>
+          <h4 class="process-title">Book Appointment</h4>
+          <p class="process-desc">
+            Select a convenient date and time that fits your schedule. Get instant confirmation.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="process-card">
+          <div class="process-icon" style="background:#f5f3ff; color:#6366f1;">
+            <i class="bi bi-camera-video"></i>
+          </div>
+          <h4 class="process-title">Consult & Recover</h4>
+          <p class="process-desc">
+            Connect via high-quality video call or visit the clinic for your personalized consultation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Qualified Doctors Near You (Mockup 3) -->
+<section class="doctors-section" id="specialist-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+      <div>
+        <span class="section-tag">Our Specialists</span>
+        <h2 class="section-title mb-0">Qualified Doctors Near You</h2>
+      </div>
+      <a href="{% url 'doctor_list' %}" style="font-weight:700; color:#2563eb; font-size:14px; text-decoration:none;">
+        View All Doctors <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for doctor in doctors %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="doctor-grid-card">
+          <div class="doctor-grid-img">
+            {% if doctor.user.username == 'dr_sarah_mitchell' %}
+              <img src="{% static 'images/dr_sarah_jenkins.png' %}" alt="Dr. {{ doctor.user.full_name }}">
+            {% elif doctor.user.username == 'dr_james_okafor' %}
+              <img src="{% static 'images/dr_julian_thorne.png' %}" alt="Dr. {{ doctor.user.full_name }}">
+            {% elif doctor.user.username == 'dr_priya_sharma' %}
+              <img src="{% static 'images/dr_elena_rodriguez.png' %}" alt="Dr. {{ doctor.user.full_name }}">
+            {% elif doctor.user.username == 'dr_ahmed_hassan' %}
+              <img src="{% static 'images/dr_marcus_chen.png' %}" alt="Dr. {{ doctor.user.full_name }}">
+            {% else %}
+              <img src="{% static 'images/dr_julian_thorne.png' %}" alt="Dr. {{ doctor.user.full_name }}">
+            {% endif %}
+            <span class="doctor-grid-rating">★ {{ doctor.rating|default:"4.5" }}</span>
+          </div>
+          <div class="doctor-grid-info">
+            <span class="doctor-grid-spec">{{ doctor.specialization }}</span>
+            <h4 class="doctor-grid-name">Dr. {{ doctor.user.full_name }}</h4>
+            <p class="doctor-grid-exp">{{ doctor.experience_years }}+ Years Experience</p>
+            <div class="doctor-grid-footer">
+              <div>
+                <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Consultation</div>
+                <div style="font-size:18px; font-weight:800; color:#0f172a;">${{ doctor.consultation_fee|floatformat:"0" }}</div>
+              </div>
+              <a href="{% url 'book_appointment' doctor.pk %}" class="btn-book-now-grid" style="text-decoration:none;">Book Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-4">
+        <p style="color:#64748b; font-size:14px;">No doctors currently available.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Patient Stories (Mockup 4) -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="section-tag">Patient Stories</span>
+        <h2 class="section-title" style="font-size:36px; line-height:1.2;">Real Experiences,<br>Remarkable Results.</h2>
+        <p style="color:#64748b; font-size:15px; line-height:1.7; margin-bottom:32px;">
+          Hear from our patients who have found clarity, comfort, and top-tier medical care through the MediCare+ platform.
+        </p>
+        <div class="d-flex gap-3">
+          <button class="btn btn-outline-secondary" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; border: 1.5px solid #cbd5e1; padding:0;">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button class="btn btn-outline-secondary" style="width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; border: 1.5px solid #cbd5e1; padding:0;">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="testimonial-card-large">
+          <span class="quote-symbol">”</span>
+          <div class="stars mb-3" style="color:#f59e0b; font-size:20px;">
+            ★ ★ ★ ★ ★
+          </div>
+          <p style="font-size:16px; line-height:1.8; color:#334155; font-weight:500; margin-bottom:30px; font-style:italic;">
+            "The booking process was incredibly smooth. I found a specialist within minutes, and the video consultation was clear and professional. It saved me hours of waiting at a traditional clinic."
+          </p>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:44px; height:44px; border-radius:50%; background:#e0f2fe; overflow:hidden;">
+              <img src="{% static 'images/dr_elena_rodriguez.png' %}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div>
+              <div style="font-size:15px; font-weight:700; color:#0f172a;">Eleanor Shellstrop</div>
+              <div style="font-size:12px; color:#64748b;">Phoenix, Arizona</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA & Footer Section (Mockup 5) -->
+<section style="background:#ffffff; padding-top:60px;">
+  <div class="container">
+    <!-- CTA Banner -->
+    <div class="cta-banner">
+      <h3 style="font-size:32px; font-weight:800; margin-bottom:12px;">Ready to Experience Better Healthcare?</h3>
+      <p style="font-size:15px; color:rgba(255,255,255,0.85); max-width:600px; margin:0 auto 32px; line-height:1.6;">
+        Join thousands of patients who trust MediCare+ for their daily health needs. Register today and get your first consultation fee waived.
+      </p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg px-4 py-3" style="color:#0284c7; border:none; border-radius:10px; font-size:14px; font-weight:700;">Find a Specialist Now</a>
+        <a href="#" class="btn btn-outline-light btn-lg px-4 py-3" style="border:1.5px solid #fff; border-radius:10px; font-size:14px; font-weight:700;">Contact Support</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="marketing-footer">
+    <div class="container">
+      <div class="row g-5 mb-5">
+        <div class="col-lg-4">
+          <span class="footer-logo">MediCare<span>+</span></span>
+          <p style="font-size:13px; line-height:1.7; margin-bottom:24px; max-width:320px;">
+            Providing world-class medical facilities and professional consultation services globally. Your health is our priority.
+          </p>
+          <div class="d-flex">
+            <a href="#" class="social-icon-btn"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="social-icon-btn"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="social-icon-btn"><i class="bi bi-envelope"></i></a>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h5 class="footer-section-title">Services</h5>
+          <ul class="footer-links-list">
+            <li><a href="#">Emergency Care</a></li>
+            <li><a href="#">Cardiology</a></li>
+            <li><a href="#">Neurology</a></li>
+            <li><a href="#">Pediatric Care</a></li>
+            <li><a href="#">Orthopedics</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-3 col-lg-2">
+          <h5 class="footer-section-title">Resources</h5>
+          <ul class="footer-links-list">
+            <li><a href="#">Find a Doctor</a></li>
+            <li><a href="#">Health Library</a></li>
+            <li><a href="#">Patient Portal</a></li>
+            <li><a href="#">Insurance Info</a></li>
+            <li><a href="#">FAQs</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <h5 class="footer-section-title">Contact</h5>
+          <ul class="footer-links-list" style="font-size:13px;">
+            <li class="d-flex align-items-start gap-2 mb-3">
+              <i class="bi bi-geo-alt text-primary" style="margin-top:2px;"></i>
+              <span>123 Medical Plaza, Health District, NY 10012</span>
+            </li>
+            <li class="d-flex align-items-center gap-2 mb-3">
+              <i class="bi bi-telephone text-primary"></i>
+              <span>+1 (234) 567-890</span>
+            </li>
+            <li class="d-flex align-items-center gap-2">
+              <i class="bi bi-envelope text-primary"></i>
+              <span>support@medicareplus.com</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <hr style="border-color:#1e293b; margin-bottom:30px;">
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3" style="font-size:12px;">
+        <span>© 2026 MediCare+ Hospital System. All rights reserved.</span>
+        <div class="d-flex gap-4">
+          <a href="#" style="color:#64748b; text-decoration:none;">Privacy Policy</a>
+          <a href="#" style="color:#64748b; text-decoration:none;">Terms of Service</a>
+          <a href="#" style="color:#64748b; text-decoration:none;">Cookie Settings</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</section>
+{% endblock %}
